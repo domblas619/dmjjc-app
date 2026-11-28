@@ -207,6 +207,22 @@ function dateKeyFromIcs(value?: string) {
 function minutesFromIcs(value?: string) {
   if (!value || !/^\d{8}T\d{6}/.test(value)) return 0;
 
+  if (value.endsWith("Z")) {
+    const date = new Date(
+      `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}T${value.slice(9, 11)}:${value.slice(11, 13)}:${value.slice(13, 15)}Z`
+    );
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(date);
+    const hour = Number(parts.find((part) => part.type === "hour")?.value);
+    const minute = Number(parts.find((part) => part.type === "minute")?.value);
+
+    return hour * 60 + minute;
+  }
+
   return Number(value.slice(9, 11)) * 60 + Number(value.slice(11, 13));
 }
 

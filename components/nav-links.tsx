@@ -18,7 +18,7 @@ export function NavLinks({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
   const activeIndex=Math.max(0,links.findIndex(({href})=>pathname===href || (href!=="/"&&pathname.startsWith(href))));
   return <>
-    {mobile&&<span aria-hidden="true" className="hub-nav-indicator pointer-events-none absolute rounded-xl bg-academy-blue" style={{"--hub-index":activeIndex} as CSSProperties}/>}
+    {mobile&&<span aria-hidden="true" className="app-nav-indicator pointer-events-none absolute rounded-xl bg-academy-blue" style={{"--app-index":activeIndex} as CSSProperties}/>}
     {links.map(({href,label,icon:Icon},index)=>{
       const active=index===activeIndex;
       return <Link key={href} href={href} aria-current={active?"page":undefined} className={cn("tap-spring relative z-10 inline-flex min-w-0 items-center justify-center gap-2 rounded-xl font-semibold",mobile?"min-h-[52px] flex-col gap-0.5 px-1 py-1.5 text-[11px]":"min-h-11 px-3 text-sm",active?(mobile?"text-[#101319]":"bg-academy-blue text-[#101319]"):"text-academy-mist hover:text-academy-foreground")}>

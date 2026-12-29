@@ -1,6 +1,6 @@
 # Del Mar Jiu-Jitsu Club Sanity Studio
 
-Sanity Studio for editing Community Hub content.
+Sanity Studio for editing Community App content.
 
 Project ID: `z48r70x2`
 Dataset: `production`

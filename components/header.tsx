@@ -20,7 +20,7 @@ export function Header() {
           </span>
           <span>
             <span className="block font-display text-sm font-semibold leading-tight sm:text-base text-academy-foreground">Del Mar Jiu-Jitsu Club</span>
-            <span className="mt-0.5 block text-[11px] font-semibold tracking-wide text-academy-blue">Community Hub</span>
+            <span className="mt-0.5 block text-[11px] font-semibold tracking-wide text-academy-blue">Community App</span>
           </span>
         </Link>
         <div className="flex items-center gap-2">

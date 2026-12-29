@@ -154,5 +154,5 @@ a {
 
 @media(min-width:768px){:root{--header-height:5rem;}}
 :where(a,button,input,select):focus-visible {outline:2px solid var(--dmjjc-blue);outline-offset:3px;}
-.hub-nav-indicator {left:0;top:0;bottom:0;width:20%;transform:translateX(calc(var(--hub-index,0)*100%));transition:transform 190ms cubic-bezier(.22,.8,.3,1);}
-@media(prefers-reduced-motion:reduce){.hub-nav-indicator{transition:none;}}
+.app-nav-indicator {left:0;top:0;bottom:0;width:20%;transform:translateX(calc(var(--app-index,0)*100%));transition:transform 190ms cubic-bezier(.22,.8,.3,1);}
+@media(prefers-reduced-motion:reduce){.app-nav-indicator{transition:none;}}

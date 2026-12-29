@@ -2,7 +2,7 @@ import type {StructureResolver} from 'sanity/structure'
 
 export const structure: StructureResolver = (S) =>
   S.list()
-    .title('Community Hub')
+    .title('Community App')
     .items([
       S.documentTypeListItem('event').title('Calendar'),
       S.documentTypeListItem('announcement').title('Announcements'),

@@ -22,7 +22,7 @@ export default function ContactPage() {
     <PageSection
       eyebrow="Help"
       title="Contact the Academy"
-      description="Questions about the Community Hub? Contact the academy and we'll help you out."
+      description="Questions about the Community App? Contact the academy and we'll help you out."
       tone="warm"
     >
       <div>

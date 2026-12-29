@@ -1,6 +1,6 @@
-# Del Mar Jiu-Jitsu Club Community Hub
+# Del Mar Jiu-Jitsu Club Community App
 
-A mobile-first public Community Hub for Del Mar Jiu-Jitsu Club. V1 shows academy status, pinned and expiring announcements, closures, upcoming events, quick contact actions, opt-in push alerts, and a public searchable video library with Sanity CMS support and local fallback content.
+A mobile-first public Community App for Del Mar Jiu-Jitsu Club. V1 shows academy status, pinned and expiring announcements, closures, upcoming events, quick contact actions, opt-in push alerts, and a public searchable video library with Sanity CMS support and local fallback content.
 
 V1 intentionally does not include member login, signup, payments, Stripe verification, protected routes, Supabase, user accounts, or admin approval.
 

@@ -2,17 +2,18 @@ import type { AcademyEvent, Announcement } from "@/lib/types";
 
 const timeZone = "America/Los_Angeles";
 
-function todayDateKey() {
+export function pacificDateKey(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
-  }).format(new Date());
+  }).format(now);
 }
 
 function dateKey(value: string) {
-  const date = value.includes("T") ? new Date(value) : new Date(`${value}T12:00:00`);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value);
 
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -23,19 +24,21 @@ function dateKey(value: string) {
 }
 
 export function isAnnouncementPublishedToday(announcement: Announcement) {
-  return dateKey(announcement.publishedAt) === todayDateKey();
+  return dateKey(announcement.publishedAt) === pacificDateKey();
 }
 
 export function getTodayAnnouncements(announcements: Announcement[]) {
   return announcements.filter(isAnnouncementPublishedToday);
 }
 
-export function getUpcomingEvents(events: AcademyEvent[]) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+export function getUpcomingEvents(events: AcademyEvent[], now = new Date()) {
+  const today = pacificDateKey(now);
+  return events.filter(event => (event.endDate || event.startDate) >= today);
+}
 
-  return events.filter((event) => {
-    const finalDate = event.endDate || event.startDate;
-    return new Date(`${finalDate}T12:00:00`) >= today;
-  });
+export function isWithinNextWeek(dateValue: string, now = new Date()) {
+  const today = pacificDateKey(now);
+  const end = new Date(`${today}T12:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 7);
+  return dateValue >= today && dateValue <= end.toISOString().slice(0,10);
 }

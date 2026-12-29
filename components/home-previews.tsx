@@ -4,41 +4,42 @@ import { ArrowRight, ExternalLink, PlayCircle } from "lucide-react";
 import { Badge } from "@/components/badge";
 import { ImageLightbox } from "@/components/image-lightbox";
 import { formatDate } from "@/lib/format";
+import { calendarImpactLabel } from "@/lib/calendar-status";
 import { truncateText } from "@/lib/video-embed";
 import type { AcademyEvent, Announcement, Video } from "@/lib/types";
 
-const urgentTypes = new Set(["Closure", "Holiday", "Special Schedule"]);
+
 
 export function EventPreviewList({ events }: { events: AcademyEvent[] }) {
   return (
-    <div className="divide-y divide-academy-line/10 border-y border-academy-line/10">
+    <div className="space-y-3">
       {events.map((event) => {
-        const urgent = urgentTypes.has(event.eventType);
+        const impact = calendarImpactLabel(event);
         const showEndDate = Boolean(event.endDate && event.endDate !== event.startDate);
 
         return (
-          <article key={event.slug} className="grid gap-3 py-4 sm:grid-cols-[5rem_1fr] sm:gap-5">
+          <article key={event.slug} className="grid gap-3 rounded-xl border border-academy-line/10 bg-academy-panel p-4 sm:grid-cols-[5.5rem_1fr] sm:gap-5">
             <div className="font-display text-lg font-black uppercase leading-tight text-academy-blue">
-              {formatDate(event.startDate).replace(", 2026", "")}
+              {formatDate(event.startDate)}
             </div>
             <div>
               {event.image && (
                 <div className="mb-4 max-w-xs">
                   <ImageLightbox src={event.image} alt={event.title}>
-                    <div className="relative aspect-[4/3] overflow-hidden border border-academy-line/10 bg-academy-charcoal">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-academy-line/10 bg-academy-charcoal">
                       <Image src={event.image} alt="" fill sizes="(min-width: 640px) 20rem, 100vw" className="object-contain" />
                     </div>
                   </ImageLightbox>
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-display text-xl font-black uppercase leading-none text-academy-foreground md:text-2xl">{event.title}</h3>
-                {urgent && <Badge tone="red" className="px-2 py-0.5 text-[10px] tracking-[.12em]">Check first</Badge>}
+                <h3 className="font-display text-xl font-semibold leading-tight text-academy-foreground md:text-2xl">{event.title}</h3>
+                {impact && <Badge tone="amber">{impact}</Badge>}
               </div>
-              <p className="mt-2 text-sm font-black uppercase tracking-[.1em] text-academy-muted">
+              <p className="mt-2 text-sm font-semibold text-academy-muted">
                 {event.eventType}
                 {event.time ? ` · ${event.time}` : ""}
-                {showEndDate ? ` · through ${formatDate(event.endDate as string).replace(", 2026", "")}` : ""}
+                {showEndDate ? ` · through ${formatDate(event.endDate as string)}` : ""}
                 {event.location ? ` · ${event.location}` : ""}
               </p>
               <p className="mt-2 text-sm font-medium leading-6 text-academy-mist">{truncateText(event.description, 130)}</p>
@@ -47,7 +48,7 @@ export function EventPreviewList({ events }: { events: AcademyEvent[] }) {
                   href={(event.ctaUrl || event.registrationUrl) as string}
                   target="_blank"
                   rel="noreferrer"
-                  className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-black uppercase tracking-[.14em] text-academy-blue hover:text-academy-foreground"
+                  className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-blue hover:text-academy-foreground"
                 >
                   {event.ctaLabel || "Details / RSVP"}
                   <ExternalLink size={14} aria-hidden="true" />
@@ -63,12 +64,12 @@ export function EventPreviewList({ events }: { events: AcademyEvent[] }) {
 
 export function AnnouncementPreviewList({ announcements }: { announcements: Announcement[] }) {
   return (
-    <div className="divide-y divide-academy-line/10 border-y border-academy-line/10">
+    <div className="space-y-3">
       {announcements.map((announcement) => (
-        <article key={announcement.slug} className={`grid gap-4 py-4 ${announcement.image ? "sm:grid-cols-[7rem_1fr] sm:items-start" : ""}`}>
+        <article key={announcement.slug} className={`grid gap-3 rounded-xl border border-academy-line/10 bg-academy-panel p-4 ${announcement.image ? "sm:grid-cols-[7rem_1fr] sm:items-start" : ""}`}>
           {announcement.image && (
             <ImageLightbox src={announcement.image} alt={announcement.title}>
-              <div className="relative aspect-[4/3] overflow-hidden border border-academy-line/10 bg-academy-charcoal">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-academy-line/10 bg-academy-charcoal">
                 <Image
                   src={announcement.image}
                   alt=""
@@ -81,10 +82,10 @@ export function AnnouncementPreviewList({ announcements }: { announcements: Anno
           )}
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-xl font-black uppercase leading-none text-academy-foreground md:text-2xl">{announcement.title}</h3>
+              <h3 className="font-display text-xl font-semibold leading-tight text-academy-foreground md:text-2xl">{announcement.title}</h3>
               {announcement.isPinned && <Badge tone="amber" className="px-2 py-0.5 text-[10px] tracking-[.12em]">Pinned</Badge>}
             </div>
-            <p className="mt-2 text-xs font-black uppercase tracking-[.12em] text-academy-muted">
+            <p className="mt-2 text-xs font-semibold text-academy-muted">
               {announcement.category} · {formatDate(announcement.publishedAt)}
             </p>
             <p className="mt-2 text-sm font-medium leading-6 text-academy-mist">{truncateText(announcement.body, 150)}</p>
@@ -93,7 +94,7 @@ export function AnnouncementPreviewList({ announcements }: { announcements: Anno
                 href={announcement.ctaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-black uppercase tracking-[.14em] text-academy-blue hover:text-academy-foreground"
+                className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-blue hover:text-academy-foreground"
               >
                 {announcement.ctaLabel}
                 <ArrowRight size={14} aria-hidden="true" />
@@ -110,16 +111,15 @@ export function FeaturedVideoPreview({ video }: { video: Video }) {
   return (
     <Link
       href={`/videos/${video.slug}`}
-      className="tap-spring group grid gap-4 border-y border-academy-line/10 py-4 sm:grid-cols-[auto_1fr] sm:items-center"
+      className="tap-spring group grid gap-4 rounded-xl border border-academy-line/10 bg-academy-panel p-4 sm:grid-cols-[auto_1fr] sm:items-center"
     >
-      <span className="grid size-14 place-items-center border border-academy-blue text-academy-blue transition group-hover:bg-academy-blue group-hover:text-[#05080c]">
-        <PlayCircle size={28} aria-hidden="true" />
-      </span>
+      {video.thumbnail ? <span className="relative block aspect-video w-full overflow-hidden rounded-xl bg-academy-charcoal sm:w-44"><Image src={video.thumbnail} alt="" fill sizes="(min-width:640px) 176px, 100vw" className="object-cover"/><span className="absolute inset-0 grid place-items-center bg-black/20"><PlayCircle size={36} className="text-white" aria-hidden="true"/></span></span> :
+      <span className="grid size-14 place-items-center rounded-xl bg-academy-charcoal text-academy-blue"><PlayCircle size={28} aria-hidden="true"/></span>}
       <span>
-        <span className="block text-xs font-black uppercase tracking-[.14em] text-academy-muted">
+        <span className="block text-xs font-semibold text-academy-muted">
           {video.category} · {video.level}
         </span>
-        <span className="mt-1 block font-display text-xl font-black uppercase leading-tight text-academy-foreground transition group-hover:text-academy-blue md:text-2xl">
+        <span className="mt-1 block font-display text-xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-blue md:text-2xl">
           {video.title}
         </span>
         <span className="mt-2 block text-sm font-medium leading-6 text-academy-mist">{truncateText(video.description, 150)}</span>

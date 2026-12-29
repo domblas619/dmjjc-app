@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { sendPushToAll } from "@/lib/push/send";
 import { claimReminderSend } from "@/lib/push/store";
 import { announcementReminderId } from "@/lib/reminders/announcement-publishing";
-import { client, hasSanityConfig } from "@/lib/sanity/client";
+import { client, urgentClient, hasSanityConfig } from "@/lib/sanity/client";
+import { calendarPublishAlert } from "@/lib/calendar-status";
 import type { PushPayload } from "@/lib/push/types";
 
 export const runtime = "nodejs";
 
-const urgentEventTypes = new Set(["Closure", "Holiday", "Special Schedule"]);
 const urgentStatusTypes = new Set(["Closed", "Modified Schedule", "Event Day", "Holiday Closure"]);
 
 function getAuthSecret(request: Request) {
@@ -29,7 +29,7 @@ function toPushPayload(document: Record<string, unknown>): PushPayload | null {
     };
   }
 
-  if (type === "event" && (sendPushAlert || urgentEventTypes.has(String(document.eventType)))) {
+  if (type === "event" && calendarPublishAlert(document)) {
     return {
       title: String(document.title || "Important Date"),
       body: String(document.description || "Check the latest event or closure details."),
@@ -119,12 +119,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ...result });
   }
 
-  const payload = toPushPayload(sanityDocument);
+  // The existing webhook projection predates scheduleImpact. Resolve the
+  // published document before choosing notification behavior; never send a
+  // notification on an ambiguous/missing event or draft.
+  let publishedDocument = sanityDocument;
+  if (sanityDocument._type === "event") {
+    if (!hasSanityConfig || typeof sanityDocument._id !== "string" || sanityDocument._id.startsWith("drafts.")) {
+      return NextResponse.json({ok:true,skipped:true,reason:"No published calendar entry to notify."});
+    }
+    const event = await urgentClient.fetch<Record<string,unknown>|null>(
+      `*[_type=="event" && _id==$id][0]{_type,_id,title,description,eventType,scheduleImpact,sendPushAlert,startDate}`,
+      {id:sanityDocument._id}, {cache:"no-store"}
+    );
+    if (!event) return NextResponse.json({ok:true,skipped:true,reason:"Calendar entry no longer published."});
+    publishedDocument = event;
+  }
+  const payload = toPushPayload(publishedDocument);
 
   if (!payload) {
     return NextResponse.json({ ok: true, skipped: true, reason: "Document is not urgent." });
   }
 
+  if (publishedDocument._type === "event" && publishedDocument.scheduleImpact != null) {
+    const claim = await claimReminderSend(`calendar-publish:${publishedDocument._id}:${publishedDocument.startDate || "unscheduled"}`);
+    if (!claim.claimed) return NextResponse.json({ok:true,skipped:true,reason:claim.reason || "Calendar publish alert already claimed."});
+  }
   const result = await sendPushToAll(payload);
   return NextResponse.json({ ok: true, ...result });
 }

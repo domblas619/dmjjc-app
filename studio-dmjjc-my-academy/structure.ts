@@ -4,9 +4,9 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Community Hub')
     .items([
-      S.documentTypeListItem('siteStatus').title("Today's Status"),
-      S.divider(),
+      S.documentTypeListItem('event').title('Calendar'),
       S.documentTypeListItem('announcement').title('Announcements'),
-      S.documentTypeListItem('event').title('Events / Closures'),
       S.documentTypeListItem('video').title('Training Videos'),
+      S.divider(),
+      S.documentTypeListItem('siteStatus').title('Advanced · Manual status overrides'),
     ])

@@ -66,7 +66,7 @@ export function HeaderPushButton() {
     }
 
     if (!vapidPublicKey) {
-      setMessage("Push alerts need VAPID keys before they can be enabled.");
+      setMessage("Alerts are temporarily unavailable on this device.");
       return;
     }
 
@@ -128,7 +128,7 @@ export function HeaderPushButton() {
       ? createPortal(
           <div
             role="status"
-            className="fixed right-5 top-[calc(env(safe-area-inset-top)+5.75rem)] z-[9999] w-[min(20rem,calc(100vw-2.5rem))] border border-academy-blue/40 bg-academy-black p-3 text-xs font-bold leading-5 text-academy-foreground shadow-2xl md:right-8"
+            className="fixed right-5 top-[calc(env(safe-area-inset-top)+var(--header-height)+.5rem)] z-[9999] w-[min(20rem,calc(100vw-2.5rem))] rounded-xl border border-academy-blue/40 bg-academy-panel p-3 text-sm font-semibold leading-5 text-academy-foreground shadow-2xl md:right-8"
           >
             {message}
           </div>,
@@ -142,11 +142,12 @@ export function HeaderPushButton() {
         type="button"
         onClick={toggleNotifications}
         disabled={loading}
+        aria-pressed={enabled}
         aria-label={enabled ? "Turn off urgent academy alerts" : "Turn on urgent academy alerts"}
         title={enabled ? "Urgent alerts on" : "Turn on urgent alerts"}
-        className="tap-spring grid size-11 place-items-center border border-academy-line/15 text-academy-foreground transition hover:border-academy-blue hover:text-academy-blue disabled:cursor-wait disabled:opacity-60"
+        className="tap-spring relative grid size-11 place-items-center rounded-xl bg-academy-panel border border-academy-line/15 text-academy-foreground transition hover:border-academy-blue hover:text-academy-blue disabled:cursor-wait disabled:opacity-60"
       >
-        {enabled ? <BellOff size={19} aria-hidden="true" /> : <Bell size={19} aria-hidden="true" />}
+        {enabled ? <><Bell size={19} aria-hidden="true"/><span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-academy-blue"/></> : <BellOff size={19} aria-hidden="true"/>}
       </button>
       {toast}
     </>

@@ -10,11 +10,11 @@ export function AnnouncementCard({ announcement }: { announcement: Announcement 
   const showCta = announcement.showCta ?? Boolean(announcement.ctaLabel && announcement.ctaUrl);
 
   return (
-    <article className="group border border-academy-line/10 bg-academy-panel p-5 transition hover:border-academy-blue/60">
+    <article className="group rounded-2xl border border-academy-line/10 bg-academy-panel p-5 transition hover:border-academy-blue/60">
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone={announcement.category === "Closure" ? "red" : "blue"}>{announcement.category}</Badge>
         {announcement.isPinned && <Badge tone="amber">Pinned</Badge>}
-        <span className="text-xs font-black uppercase tracking-[.14em] text-academy-muted/80">{formatDate(announcement.publishedAt)}</span>
+        <span className="text-xs font-semibold text-academy-muted/80">{formatDate(announcement.publishedAt)}</span>
       </div>
       <div className={`mt-5 grid gap-5 ${announcement.image ? "md:grid-cols-[.8fr_1.2fr]" : "md:grid-cols-[.9fr_1.1fr]"}`}>
         {announcement.image && (
@@ -31,9 +31,9 @@ export function AnnouncementCard({ announcement }: { announcement: Announcement 
           </ImageLightbox>
         )}
         <div className={announcement.image ? "" : "contents"}>
-          <h3 className="font-display text-2xl font-black uppercase leading-[.95] text-academy-foreground transition group-hover:text-academy-blue sm:text-3xl">{announcement.title}</h3>
+          <h3 className="font-display text-2xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-blue sm:text-3xl">{announcement.title}</h3>
           <div className={announcement.image ? "mt-4" : ""}>
-            <p className="text-base font-medium leading-7 text-academy-mist">{announcement.body}</p>
+            <p className="whitespace-pre-line text-sm leading-6 text-academy-mist">{announcement.body}</p>
             {showCta && announcement.ctaLabel && announcement.ctaUrl && (
               <Link
                 href={announcement.ctaUrl}

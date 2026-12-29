@@ -3,37 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, HelpCircle, Home, Megaphone, PlaySquare } from "lucide-react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/", label: "Home", icon: Home },
   { href: "/updates", label: "Updates", icon: Megaphone },
-  { href: "/events", label: "Events", icon: CalendarDays },
+  { href: "/events", label: "Calendar", icon: CalendarDays },
   { href: "/videos", label: "Videos", icon: PlaySquare },
   { href: "/contact", label: "Contact", icon: HelpCircle }
 ];
 
 export function NavLinks({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
-  return links.map(({ href, label, icon: Icon }) => {
-    const active = pathname === href || (href !== "/" && pathname.startsWith(href));
-    return (
-      <Link
-        key={href}
-        href={href}
-        className={cn(
-          "tap-spring relative inline-flex items-center gap-2 font-black uppercase tracking-[.12em] after:absolute after:bg-academy-blue after:transition",
-          mobile
-            ? "flex-col gap-1 px-2 py-2 text-[11px] after:inset-x-5 after:bottom-0 after:h-0.5"
-            : "px-2 py-3 text-sm after:inset-x-2 after:bottom-1 after:h-0.5",
-          active
-            ? "text-academy-foreground after:opacity-100"
-            : "text-academy-mist after:opacity-0 hover:text-academy-foreground hover:after:opacity-60"
-        )}
-      >
-        <Icon size={mobile ? 20 : 17} aria-hidden="true" />
-        {label}
-      </Link>
-    );
-  });
+  const activeIndex=Math.max(0,links.findIndex(({href})=>pathname===href || (href!=="/"&&pathname.startsWith(href))));
+  return <>
+    {mobile&&<span aria-hidden="true" className="hub-nav-indicator pointer-events-none absolute rounded-xl bg-academy-blue" style={{"--hub-index":activeIndex} as CSSProperties}/>}
+    {links.map(({href,label,icon:Icon},index)=>{
+      const active=index===activeIndex;
+      return <Link key={href} href={href} aria-current={active?"page":undefined} className={cn("tap-spring relative z-10 inline-flex min-w-0 items-center justify-center gap-2 rounded-xl font-semibold",mobile?"min-h-[52px] flex-col gap-0.5 px-1 py-1.5 text-[11px]":"min-h-11 px-3 text-sm",active?(mobile?"text-[#101319]":"bg-academy-blue text-[#101319]"):"text-academy-mist hover:text-academy-foreground")}>
+        <Icon size={mobile?22:17} strokeWidth={active?2.4:1.8} aria-hidden="true"/>{label}
+      </Link>;
+    })}
+  </>;
 }

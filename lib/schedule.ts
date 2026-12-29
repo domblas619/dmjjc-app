@@ -27,6 +27,8 @@ export type TodaySchedule = {
   notices: TodayScheduleNotice[];
   hasClosure: boolean;
   sourceUrl: string;
+  feedStatus?: "complete" | "partial" | "unavailable";
+  closureFeedAvailable?: boolean;
 };
 
 const scheduleSourceUrl = "https://www.delmarjiujitsuclub.com/schedule";
@@ -345,25 +347,30 @@ async function fetchIcs(url: string) {
 
 async function getCalendarEvents(url: string) {
   try {
-    return parseIcsEvents(await fetchIcs(url));
+    const ics = await fetchIcs(url);
+    if (!ics.includes("BEGIN:VCALENDAR")) throw new Error("Invalid calendar feed");
+    return { events: parseIcsEvents(ics), available: true };
   } catch {
-    return [];
+    return { events: [] as ParsedEvent[], available: false };
   }
 }
 
 export async function getTodaySchedule(): Promise<TodaySchedule> {
   const today = todayParts();
 
-  const [classResults, eventNotices, closureNotices] = await Promise.all([
+  const [classResults, eventResult, closureResult] = await Promise.all([
     Promise.all(
       Object.entries(classCalendars).map(async ([calendar, url]) => ({
         calendar: calendar as ScheduleCalendarKey,
-        events: await getCalendarEvents(url)
+        ...(await getCalendarEvents(url))
       }))
     ),
     getCalendarEvents(noticeCalendars.events),
     getCalendarEvents(noticeCalendars.closures)
   ]);
+  const eventNotices = eventResult.events, closureNotices = closureResult.events;
+  const availableCount = classResults.filter(result=>result.available).length;
+  const feedStatus = availableCount === classResults.length && eventResult.available && closureResult.available ? "complete" : availableCount === 0 ? "unavailable" : "partial";
   const eventNoticeOverrides = overriddenOccurrenceKeys(eventNotices);
   const closureNoticeOverrides = overriddenOccurrenceKeys(closureNotices);
 
@@ -431,6 +438,8 @@ export async function getTodaySchedule(): Promise<TodaySchedule> {
     items,
     notices,
     hasClosure,
-    sourceUrl: scheduleSourceUrl
+    sourceUrl: scheduleSourceUrl,
+    feedStatus,
+    closureFeedAvailable: closureResult.available
   };
 }

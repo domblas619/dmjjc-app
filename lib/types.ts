@@ -51,6 +51,9 @@ export type Announcement = {
   ctaUrl?: string;
 };
 
+export type ScheduleImpact = "regular" | "modified" | "closed";
+export type DayScheduleOverride = { date: string; impact: ScheduleImpact; message?: string };
+
 export type AcademyEvent = {
   title: string;
   slug: string;
@@ -59,6 +62,9 @@ export type AcademyEvent = {
   time?: string;
   location: string;
   eventType: EventType;
+  scheduleImpact?: ScheduleImpact;
+  sendReminders?: boolean;
+  dayOverrides?: DayScheduleOverride[];
   description: string;
   image?: string;
   isFeatured?: boolean;

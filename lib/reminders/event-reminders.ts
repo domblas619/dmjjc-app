@@ -1,7 +1,8 @@
 import { client, hasSanityConfig } from "@/lib/sanity/client";
 import { claimReminderSend } from "@/lib/push/store";
 import { sendPushToAll } from "@/lib/push/send";
-import type { EventType } from "@/lib/types";
+import { classImpactForDate, calendarRemindersEnabled } from "@/lib/calendar-status";
+import type { EventType, ScheduleImpact, DayScheduleOverride } from "@/lib/types";
 
 const timeZone = "America/Los_Angeles";
 const morningWindow = { start: 5, end: 11 };
@@ -17,6 +18,9 @@ type ReminderEvent = {
   location?: string;
   eventType: EventType;
   description?: string;
+  scheduleImpact?: ScheduleImpact;
+  dayOverrides?: DayScheduleOverride[];
+  sendReminders?: boolean;
 };
 
 type ReminderWindow = {
@@ -79,11 +83,12 @@ function currentReminderWindow(date = new Date()): ReminderWindow | null {
 }
 
 function reminderTitle(event: ReminderEvent, window: ReminderWindow) {
-  if (event.eventType === "Closure" || event.eventType === "Holiday") {
+  const impact=classImpactForDate({...event,description:event.description||""},window.targetDate);
+  if (impact === "closed") {
     return window.type === "day-before" ? "Closure Reminder" : "Closure Today";
   }
 
-  if (event.eventType === "Special Schedule") {
+  if (impact === "modified") {
     return window.type === "day-before" ? "Schedule Reminder" : "Special Schedule Today";
   }
 
@@ -122,7 +127,10 @@ async function getEventsForReminderDate(dateKey: string) {
       time,
       location,
       eventType,
-      description
+      description,
+      scheduleImpact,
+      dayOverrides[]{date,impact,message},
+      sendReminders
     }`,
     { dateKey },
     { cache: "no-store" }
@@ -143,7 +151,7 @@ export async function sendDueEventReminders(date = new Date()) {
     };
   }
 
-  const events = await getEventsForReminderDate(window.targetDate);
+  const events = (await getEventsForReminderDate(window.targetDate)).filter(calendarRemindersEnabled);
   let sent = 0;
   let failed = 0;
   let alreadySent = 0;

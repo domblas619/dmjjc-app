@@ -1,27 +1,17 @@
 import type { Metadata } from "next";
-import { EventsBoard } from "@/components/events-board";
+import { WeekCalendar } from "@/components/week-calendar";
 import { PageSection } from "@/components/page-section";
 import { getUpcomingEvents } from "@/lib/content-filters";
-import { getEvents } from "@/lib/sanity/queries";
+import { getEvents,getSiteStatus } from "@/lib/sanity/queries";
+import {getWeekSchedules} from "@/lib/schedule";
+import {resolveDay} from "@/lib/day-plan";
 
-export const metadata: Metadata = {
-  title: "Events"
-};
-
-export const revalidate = 60;
-
-export default async function EventsPage() {
-  const events = await getEvents();
-  const upcomingEvents = getUpcomingEvents(events);
-
-  return (
-    <PageSection
-      eyebrow="Plan your training"
-      title="Calendar"
-      description="Upcoming club events and changes to your regular classes."
-      tone="dark"
-    >
-      <EventsBoard events={upcomingEvents} />
-    </PageSection>
-  );
+export const metadata: Metadata = {title:"Calendar"};
+export const revalidate = 30;
+export default async function EventsPage({searchParams}:{searchParams:Promise<{date?:string}>}){
+ const {date}=await searchParams;
+ const [events,week,status]=await Promise.all([getEvents(),getWeekSchedules(),getSiteStatus()]);
+ const plans=week.map((day,index)=>resolveDay(day,events,index===0?status:null));
+ const initialDate=plans.some(p=>p.day.dateKey===date)?date:undefined;
+ return <PageSection title="Calendar" description="Plan your training and see schedule changes."><WeekCalendar plans={plans} events={getUpcomingEvents(events)} initialDate={initialDate}/></PageSection>;
 }

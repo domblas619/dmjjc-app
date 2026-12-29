@@ -54,7 +54,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
                 href={video.ctaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-6 inline-flex min-h-12 items-center gap-2 border-b-2 border-academy-blue text-sm font-black uppercase tracking-[.14em] text-academy-blue transition hover:text-academy-foreground"
+                className="mt-6 inline-flex min-h-12 items-center gap-2 border-b-2 border-academy-blue text-sm font-black uppercase tracking-[.14em] text-academy-accent transition hover:text-academy-foreground"
               >
                 {video.ctaLabel}
                 <ArrowRight size={17} aria-hidden="true" />
@@ -67,7 +67,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
         </div>
       </PageSection>
       {related.length > 0 && (
-        <PageSection eyebrow="Keep Training" title="Related Videos">
+        <PageSection eyebrow="Keep Training" title="Related Videos" headingLevel={2}>
           <div className="grid gap-5 md:grid-cols-3">
             {related.map((item) => <VideoCard key={item.slug} video={item} />)}
           </div>

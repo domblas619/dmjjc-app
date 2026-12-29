@@ -33,7 +33,7 @@ export function HomeSection({ id, title, description, actionHref, actionLabel, t
               href={actionHref}
               target={isExternalAction ? "_blank" : undefined}
               rel={isExternalAction ? "noreferrer" : undefined}
-              className="tap-spring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-academy-panel px-3 text-sm font-semibold text-academy-blue hover:text-academy-foreground"
+              className="tap-spring inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-academy-panel px-3 text-sm font-semibold text-academy-accent hover:text-academy-foreground"
             >
               {actionLabel}
               <ArrowRight size={15} aria-hidden="true" />

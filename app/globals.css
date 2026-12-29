@@ -59,10 +59,6 @@ a {
     linear-gradient(180deg, var(--media-start), var(--media-end));
 }
 
-.hero-scrim {
-  background: linear-gradient(110deg, rgba(5, 7, 10, .95), rgba(5, 7, 10, .72), rgba(0, 174, 239, .18));
-}
-
 .tap-spring {
   transform: translateZ(0);
   transition:
@@ -82,57 +78,6 @@ a {
   transition-duration: 90ms;
 }
 
-.coastal-drift {
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.coastal-drift::before {
-  animation: none;
-  background:
-    radial-gradient(circle at 22% 20%, rgba(0, 174, 239, .14), transparent 18rem),
-    linear-gradient(115deg, transparent 8%, rgba(255, 255, 255, .055) 24%, transparent 42%);
-  content: "";
-  inset: -35%;
-  opacity: .28;
-  pointer-events: none;
-  position: absolute;
-  transform: translate3d(-2%, -1%, 0) rotate(0deg);
-  z-index: 0;
-}
-
-.coastal-drift > * {
-  position: relative;
-  z-index: 1;
-}
-
-.schedule-reveal {
-  animation: schedule-reveal 180ms cubic-bezier(.2, .85, .22, 1) both;
-  animation-delay: 0ms;
-}
-
-@keyframes coastal-drift {
-  from {
-    transform: translate3d(-2%, -1%, 0) rotate(0deg);
-  }
-
-  to {
-    transform: translate3d(3%, 2%, 0) rotate(2deg);
-  }
-}
-
-@keyframes schedule-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -140,16 +85,12 @@ a {
 
   .tap-spring,
   .tap-spring:hover,
-  .tap-spring:active,
-  .schedule-reveal {
+  .tap-spring:active {
     animation: none;
     transform: none;
     transition: none;
   }
 
-  .coastal-drift::before {
-    animation: none;
-  }
 }
 
 @media(min-width:768px){:root{--header-height:5rem;}}

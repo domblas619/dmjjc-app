@@ -25,7 +25,7 @@ export function EventsBoard({ events }: { events: AcademyEvent[] }) {
             className={`tap-spring min-h-11 shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold ${
               activeFilter === filter
                 ? "border-academy-blue bg-academy-blue text-[#05080c]"
-                : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-blue"
+                : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-accent"
             }`}
           >
             {filterLabel(filter)}

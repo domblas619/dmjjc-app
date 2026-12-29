@@ -29,11 +29,11 @@ export default function ContactPage() {
         {items.map(({ icon: Icon, label, value, href }) => (
           <article key={label} className="grid gap-4 border-t border-academy-line/15 py-5 last:border-b md:grid-cols-[.6fr_1.4fr] md:items-center">
             <div className="flex items-center gap-3">
-              <Icon className="text-academy-blue" size={24} aria-hidden="true" />
+              <Icon className="text-academy-accent" size={24} aria-hidden="true" />
               <h2 className="text-sm font-black uppercase tracking-[.16em] text-academy-muted">{label}</h2>
             </div>
             {href ? (
-              <a className="block font-display text-xl font-black uppercase leading-7 text-academy-foreground hover:text-academy-blue sm:text-2xl sm:leading-8" href={href}>{value}</a>
+              <a className="block font-display text-xl font-black uppercase leading-7 text-academy-foreground hover:text-academy-accent sm:text-2xl sm:leading-8" href={href}>{value}</a>
             ) : (
               <p className="font-display text-xl font-black uppercase leading-7 text-academy-foreground sm:text-2xl sm:leading-8">{value}</p>
             )}

@@ -1,20 +1,21 @@
 import { EmptyState } from "@/components/empty-state";
 import { HomeSection } from "@/components/home-section";
 import { AnnouncementPreviewList, EventPreviewList, FeaturedVideoPreview } from "@/components/home-previews";
-import { TodayStatusBanner } from "@/components/today-status-banner";
-import { TodayScheduleSection } from "@/components/today-schedule";
+import { NextClassHome } from "@/components/next-class-home";
+import { resolveDay } from "@/lib/day-plan";
 import { UrgentNoticeTicker } from "@/components/urgent-notice-ticker";
 import { getTodayAnnouncements, getUpcomingEvents } from "@/lib/content-filters";
-import { getTodaySchedule } from "@/lib/schedule";
+import { getWeekSchedules,currentPacificMinutes } from "@/lib/schedule";
 import { getAnnouncements, getEvents, getSiteStatus, getVideos } from "@/lib/sanity/queries";
-import type { SiteStatus } from "@/lib/types";
+import Link from "next/link";
 
 export const revalidate = 30;
 
 export default async function HomePage() {
-  const [status, todaySchedule, announcements, events, videos] = await Promise.all([
+  const now=new Date();
+  const [status, week, announcements, events, videos] = await Promise.all([
     getSiteStatus(),
-    getTodaySchedule(),
+    getWeekSchedules(now),
     getAnnouncements(),
     getEvents(),
     getVideos()
@@ -22,31 +23,13 @@ export default async function HomePage() {
   const upcomingEvents = getUpcomingEvents(events);
   const todayAnnouncements = getTodayAnnouncements(announcements);
   const featuredVideo = videos.find((video) => video.isFeatured) || videos[0];
-  const closureNotice = todaySchedule.notices.find((notice) => notice.type === "Closure");
-  const effectiveStatus: SiteStatus =
-    status.isDefault && closureNotice
-      ? {
-          title: closureNotice.title,
-          statusType: "Closed",
-          message: closureNotice.description || "The academy is closed today. Regular status will return automatically tomorrow unless another closure is scheduled.",
-          updatedAt: new Date().toISOString()
-        }
-      : status;
+  const plans=week.map((day,index)=>resolveDay(day,events,index===0?status:null));
+  const specialDates=plans.filter(plan=>plan.special&&!plan.events.length);
 
   return (
     <>
-      <TodayStatusBanner status={effectiveStatus} schedule={todaySchedule} />
+      <NextClassHome plans={plans} initialMinutes={currentPacificMinutes(now)} />
       <UrgentNoticeTicker announcements={todayAnnouncements} />
-      {!(["Closed","Holiday Closure","Modified Schedule"].includes(effectiveStatus.statusType)) && <HomeSection
-        id="today-classes"
-        title="Today's Classes"
-        description="Remaining classes · Pacific time"
-        actionHref={todaySchedule.sourceUrl}
-        actionLabel="Full Schedule"
-        tone="dark"
-      >
-        <TodayScheduleSection schedule={todaySchedule} status={effectiveStatus} compact showFullScheduleLink={false} />
-      </HomeSection>}
       <HomeSection
         id="important-dates"
         title="Coming up"
@@ -56,11 +39,8 @@ export default async function HomePage() {
       >
         {upcomingEvents.length > 0 ? (
           <EventPreviewList events={upcomingEvents.slice(0, 3)} />
-        ) : (
-          <EmptyState
-            title="No important dates posted"
-            message="Upcoming closures and events will appear here once they are published by the academy."
-          />
+        ) : specialDates.length ? <div className="space-y-2">{specialDates.slice(0,3).map(plan=><Link key={plan.day.dateKey} href={"/events?date="+plan.day.dateKey} className="tap-spring block rounded-xl border border-academy-citrus/30 bg-academy-panel p-4"><p className="text-xs font-semibold text-academy-citrus">{plan.day.dateLabel} · Special schedule</p><p className="mt-1 font-display text-lg font-semibold">{plan.items.map(item=>item.displayTitle+" · "+item.timeLabel).join(" / ")||plan.status?.title||"Check schedule"}</p></Link>)}</div> : (
+          <EmptyState title="No schedule changes coming up" message="Check Calendar for the next seven days of training." />
         )}
       </HomeSection>
       <HomeSection

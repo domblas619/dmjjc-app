@@ -1,20 +1,18 @@
 import { NextResponse } from "next/server";
-import { getPushSubscriptionCount, hasPushStorage, removePushSubscription, savePushSubscription } from "@/lib/push/store";
-import type { StoredPushSubscription } from "@/lib/push/types";
+import { allowPushRegistration, hasPushStorage, removePushSubscription, savePushSubscription } from "@/lib/push/store";
+import { validPushEndpoint, validPushSubscription } from "@/lib/push/validation";
 
 export const runtime = "nodejs";
 
-function isValidSubscription(value: unknown): value is StoredPushSubscription {
-  if (!value || typeof value !== "object") return false;
-  const subscription = value as StoredPushSubscription;
-  return Boolean(
-    subscription.endpoint &&
-      subscription.keys?.p256dh &&
-      subscription.keys?.auth
-  );
+function isSameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  return request.headers.get("sec-fetch-site") !== "cross-site" &&
+    (!origin || origin === new URL(request.url).origin);
 }
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ok:false,message:"Invalid request origin."},{status:403});
+  if (Number(request.headers.get("content-length") || 0) > 8192) return NextResponse.json({ok:false,message:"Subscription too large."},{status:413});
   if (!hasPushStorage) {
     return NextResponse.json(
       { ok: false, message: "Push storage is not configured. Add Upstash Redis environment variables." },
@@ -22,24 +20,29 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await request.json().catch(() => null);
+  const address = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!await allowPushRegistration(address)) return NextResponse.json({ok:false,message:"Too many registration attempts. Try again shortly."},{status:429});
+  const text=await request.text();
+  if (text.length>8192) return NextResponse.json({ok:false,message:"Subscription too large."},{status:413});
+  let body;
+  try {body=JSON.parse(text);} catch {body=null;}
   const subscription = body?.subscription;
 
-  if (!isValidSubscription(subscription)) {
+  if (!validPushSubscription(subscription)) {
     return NextResponse.json({ ok: false, message: "Invalid push subscription." }, { status: 400 });
   }
 
   await savePushSubscription(subscription);
-  const count = await getPushSubscriptionCount();
-
-  return NextResponse.json({ ok: true, count });
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ok:false,message:"Invalid request origin."},{status:403});
   const body = await request.json().catch(() => null);
   const endpoint = body?.endpoint;
 
-  if (typeof endpoint !== "string" || !endpoint) {
+  if (!validPushEndpoint(endpoint)) {
     return NextResponse.json({ ok: false, message: "Missing subscription endpoint." }, { status: 400 });
   }
 

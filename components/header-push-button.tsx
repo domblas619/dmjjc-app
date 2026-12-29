@@ -61,7 +61,7 @@ export function HeaderPushButton() {
     setMessage("Checking urgent alert settings...");
 
     if (!supported) {
-      setMessage("Push alerts are not available in this browser yet.");
+      setMessage("On iPhone, open the installed Home Screen app to enable alerts. In other browsers, check notification support.");
       return;
     }
 
@@ -72,27 +72,31 @@ export function HeaderPushButton() {
 
     setLoading(true);
     try {
+      // iOS requires the permission prompt to follow the tap directly.
+      if (!enabled) {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          setMessage("Alerts were not enabled. You can allow them later in browser settings.");
+          return;
+        }
+      }
       const registration = await getRegistration();
       if (!registration) throw new Error("Service worker registration failed.");
 
       if (enabled) {
         const subscription = await registration.pushManager.getSubscription();
         if (subscription) {
-          await fetch("/api/push/subscribe", {
+          const response = await fetch("/api/push/subscribe", {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ endpoint: subscription.endpoint })
           });
-          await subscription.unsubscribe();
+          if (!response.ok) throw new Error("Alerts could not be turned off. Please try again.");
+          const unsubscribed = await subscription.unsubscribe();
+          if (!unsubscribed) throw new Error("Browser could not remove the subscription. Please try again.");
         }
         setEnabled(false);
         setMessage("Urgent alerts are off on this device.");
-        return;
-      }
-
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setMessage("Alerts were not enabled. You can allow them later in browser settings.");
         return;
       }
 

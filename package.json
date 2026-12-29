@@ -6,10 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint app components lib --max-warnings=0",
     "push:keys": "web-push generate-vapid-keys",
     "studio:dev": "npm --prefix studio-dmjjc-my-academy run dev",
-    "studio:deploy": "npm --prefix studio-dmjjc-my-academy run deploy"
+    "studio:deploy": "npm --prefix studio-dmjjc-my-academy run deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.mjs tests/*.test.ts"
   },
   "dependencies": {
     "@sanity/client": "^7.22.0",
@@ -31,6 +33,10 @@
     "eslint-config-next": "^15.1.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
+    "tsx": "4.23.16",
     "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "postcss": "$postcss"
   }
 }

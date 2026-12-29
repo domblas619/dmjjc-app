@@ -59,6 +59,7 @@ export type AcademyEvent = {
   slug: string;
   startDate: string;
   endDate?: string;
+  publishAt?: string;
   time?: string;
   location: string;
   eventType: EventType;

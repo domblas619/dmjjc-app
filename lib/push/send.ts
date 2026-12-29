@@ -1,5 +1,6 @@
 import webPush from "web-push";
 import { getPushSubscriptions, removePushSubscription } from "@/lib/push/store";
+import { validPushSubscription, safeNotificationPath } from "@/lib/push/validation";
 import type { PushPayload, StoredPushSubscription } from "@/lib/push/types";
 
 const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -20,37 +21,35 @@ function toWebPushSubscription(subscription: StoredPushSubscription): webPush.Pu
   };
 }
 
-export async function sendPushToAll(payload: PushPayload) {
-  if (!hasPushKeys) {
-    return { sent: 0, failed: 0, skipped: true, reason: "Push VAPID keys are not configured." };
+export type PushResult = "accepted" | "retry" | "terminal";
+
+export async function sendPushToOne(subscription: StoredPushSubscription, payload: PushPayload): Promise<PushResult> {
+  if (!hasPushKeys) return "retry";
+  if (!validPushSubscription(subscription)) return "terminal";
+  try {
+    await webPush.sendNotification(toWebPushSubscription(subscription), JSON.stringify({
+      title: payload.title, body: payload.body,
+      url: safeNotificationPath(payload.url), tag: payload.tag || "dmjjc-update"
+    }), { timeout: 4000 });
+    return "accepted";
+  } catch (error) {
+    const status = typeof error === "object" && error && "statusCode" in error ? Number(error.statusCode) : 0;
+    if (status === 404 || status === 410) {
+      await removePushSubscription(subscription.endpoint).catch(() => undefined);
+      return "terminal";
+    }
+    return status === 400 || status === 413 ? "terminal" : "retry";
   }
+}
 
+export async function sendPushToAll(payload: PushPayload) {
+  if (!hasPushKeys) return {sent:0,failed:0,skipped:true,reason:"Push VAPID keys are not configured."};
   const subscriptions = await getPushSubscriptions();
-  let sent = 0;
-  let failed = 0;
-
-  await Promise.all(
-    subscriptions.map(async (subscription) => {
-      try {
-        await webPush.sendNotification(
-          toWebPushSubscription(subscription),
-          JSON.stringify({
-            title: payload.title,
-            body: payload.body,
-            url: payload.url || "/",
-            tag: payload.tag || "dmjjc-update"
-          })
-        );
-        sent += 1;
-      } catch (error) {
-        failed += 1;
-        const statusCode = typeof error === "object" && error && "statusCode" in error ? error.statusCode : undefined;
-        if (statusCode === 404 || statusCode === 410) {
-          await removePushSubscription(subscription.endpoint);
-        }
-      }
-    })
-  );
-
-  return { sent, failed, skipped: false };
+  let sent=0, failed=0;
+  for(let start=0;start<subscriptions.length;start+=20) {
+    const results=await Promise.all(subscriptions.slice(start,start+20).map(sub=>sendPushToOne(sub,payload)));
+    sent+=results.filter(result=>result==="accepted").length;
+    failed+=results.filter(result=>result!=="accepted").length;
+  }
+  return {sent,failed,skipped:false};
 }

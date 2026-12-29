@@ -19,7 +19,7 @@ export function UrgentNoticeTicker({ announcements }: { announcements: Announcem
       <div className="flex flex-col gap-3 rounded-xl border border-academy-citrus/25 bg-academy-panel p-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[.68rem] font-black uppercase tracking-[.22em] text-academy-blue">Today's Notice</p>
+            <p className="text-[.68rem] font-black uppercase tracking-[.22em] text-academy-blue">Today&apos;s Notice</p>
             <Badge tone={primary.category === "Closure" ? "red" : "amber"} className="px-2 py-0.5 text-[10px] tracking-[.12em]">{primary.category}</Badge>
             {extraCount > 0 && <Badge className="hidden px-2 py-0.5 text-[10px] tracking-[.12em] sm:inline-flex">{extraCount + 1} notices</Badge>}
           </div>

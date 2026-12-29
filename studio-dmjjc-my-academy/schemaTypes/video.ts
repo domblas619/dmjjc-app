@@ -51,7 +51,9 @@ export const video = defineType({
     defineField({name: 'isFeatured', title: 'Featured', type: 'boolean', initialValue: false}),
     defineField({
       name: 'publishedAt',
-      title: 'Published At',
+      title: 'Show video from',
+      description: 'Set a future date and time to hide the video until then.',
+      initialValue: () => new Date().toISOString(),
       type: 'datetime',
       validation: (Rule) => Rule.required(),
     }),

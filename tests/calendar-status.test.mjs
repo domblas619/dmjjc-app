@@ -22,3 +22,15 @@ test("upcoming dates use Del Mar local date even after UTC midnight",async()=>{
  const events=[{...holiday,startDate:"2026-12-28",endDate:"2026-12-28"},{...holiday,startDate:"2026-12-27",endDate:"2026-12-27"}];
  assert.equal(getUpcomingEvents(events,evening).length,1);
 });
+test("scheduled calendar entries are hidden and do not notify until release",async()=>{
+ const {isCalendarPublished,isScheduledCalendarAlertDue}=await import("../lib/calendar-status.ts");
+ const e={publishAt:"2026-12-30T17:00:00Z",startDate:"2026-12-31",endDate:"2027-01-01",sendPushAlert:true};
+ const before=new Date("2026-12-30T16:59:00Z"),after=new Date("2026-12-30T17:01:00Z");
+ assert.equal(isCalendarPublished(e,before),false);
+ assert.equal(isScheduledCalendarAlertDue(e,before),false);
+ assert.ok(isCalendarPublished(e,after));
+ assert.ok(isScheduledCalendarAlertDue(e,after));
+ assert.equal(isScheduledCalendarAlertDue({...e,sendPushAlert:false},after),false);
+ assert.ok(isCalendarPublished({},before));
+ assert.equal(isScheduledCalendarAlertDue(e,new Date("2027-01-02T18:00:00Z")),false);
+});

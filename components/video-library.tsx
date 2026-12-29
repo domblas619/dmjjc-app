@@ -40,7 +40,7 @@ export function VideoLibrary({ videos }: { videos: Video[] }) {
         <label className="block">
           <span className="text-xs font-black uppercase tracking-[.18em] text-academy-muted">Search videos</span>
           <span className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border border-academy-line/15 bg-academy-panel px-4 text-academy-foreground focus-within:border-academy-blue">
-            <Search size={19} className="text-academy-blue" aria-hidden="true" />
+            <Search size={19} className="text-academy-accent" aria-hidden="true" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -66,7 +66,7 @@ export function VideoLibrary({ videos }: { videos: Video[] }) {
               className={`tap-spring min-h-11 shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold ${
                 category === filter
                   ? "border-academy-blue bg-academy-blue text-[#05080c]"
-                  : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-blue"
+                  : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-accent"
               }`}
             >
               {filter}
@@ -87,7 +87,7 @@ export function VideoLibrary({ videos }: { videos: Video[] }) {
               className={`tap-spring min-h-11 shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold ${
                 level === filter
                   ? "border-academy-blue bg-academy-blue text-[#05080c]"
-                  : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-blue"
+                  : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-accent"
               }`}
             >
               {filter}

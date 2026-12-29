@@ -31,7 +31,7 @@ export function AnnouncementCard({ announcement }: { announcement: Announcement 
           </ImageLightbox>
         )}
         <div className={announcement.image ? "" : "contents"}>
-          <h3 className="font-display text-2xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-blue sm:text-3xl">{announcement.title}</h3>
+          <h3 className="font-display text-2xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-accent sm:text-3xl">{announcement.title}</h3>
           <div className={announcement.image ? "mt-4" : ""}>
             <p className="whitespace-pre-line text-sm leading-6 text-academy-mist">{announcement.body}</p>
             {showCta && announcement.ctaLabel && announcement.ctaUrl && (
@@ -39,7 +39,7 @@ export function AnnouncementCard({ announcement }: { announcement: Announcement 
                 href={announcement.ctaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="tap-spring mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-academy-blue text-sm font-black uppercase tracking-[.14em] text-academy-blue hover:text-academy-foreground"
+                className="tap-spring mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-academy-blue text-sm font-black uppercase tracking-[.14em] text-academy-accent hover:text-academy-foreground"
               >
                 {announcement.ctaLabel}
                 <ArrowRight size={16} aria-hidden="true" />

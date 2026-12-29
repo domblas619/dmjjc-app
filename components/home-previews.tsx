@@ -19,7 +19,7 @@ export function EventPreviewList({ events }: { events: AcademyEvent[] }) {
 
         return (
           <article key={event.slug} className="grid gap-3 rounded-xl border border-academy-line/10 bg-academy-panel p-4 sm:grid-cols-[5.5rem_1fr] sm:gap-5">
-            <div className="font-display text-lg font-black uppercase leading-tight text-academy-blue">
+            <div className="font-display text-lg font-black uppercase leading-tight text-academy-accent">
               {formatDate(event.startDate)}
             </div>
             <div>
@@ -48,7 +48,7 @@ export function EventPreviewList({ events }: { events: AcademyEvent[] }) {
                   href={(event.ctaUrl || event.registrationUrl) as string}
                   target="_blank"
                   rel="noreferrer"
-                  className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-blue hover:text-academy-foreground"
+                  className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-accent hover:text-academy-foreground"
                 >
                   {event.ctaLabel || "Details / RSVP"}
                   <ExternalLink size={14} aria-hidden="true" />
@@ -94,7 +94,7 @@ export function AnnouncementPreviewList({ announcements }: { announcements: Anno
                 href={announcement.ctaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-blue hover:text-academy-foreground"
+                className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-accent hover:text-academy-foreground"
               >
                 {announcement.ctaLabel}
                 <ArrowRight size={14} aria-hidden="true" />
@@ -114,12 +114,12 @@ export function FeaturedVideoPreview({ video }: { video: Video }) {
       className="tap-spring group grid gap-4 rounded-xl border border-academy-line/10 bg-academy-panel p-4 sm:grid-cols-[auto_1fr] sm:items-center"
     >
       {video.thumbnail ? <span className="relative block aspect-video w-full overflow-hidden rounded-xl bg-academy-charcoal sm:w-44"><Image src={video.thumbnail} alt="" fill sizes="(min-width:640px) 176px, 100vw" className="object-cover"/><span className="absolute inset-0 grid place-items-center bg-black/20"><PlayCircle size={36} className="text-white" aria-hidden="true"/></span></span> :
-      <span className="grid size-14 place-items-center rounded-xl bg-academy-charcoal text-academy-blue"><PlayCircle size={28} aria-hidden="true"/></span>}
+      <span className="grid size-14 place-items-center rounded-xl bg-academy-charcoal text-academy-accent"><PlayCircle size={28} aria-hidden="true"/></span>}
       <span>
         <span className="block text-xs font-semibold text-academy-muted">
           {video.category} · {video.level}
         </span>
-        <span className="mt-1 block font-display text-xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-blue md:text-2xl">
+        <span className="mt-1 block font-display text-xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-accent md:text-2xl">
           {video.title}
         </span>
         <span className="mt-2 block text-sm font-medium leading-6 text-academy-mist">{truncateText(video.description, 150)}</span>

@@ -149,7 +149,7 @@ export function HeaderPushButton() {
         aria-pressed={enabled}
         aria-label={enabled ? "Turn off urgent academy alerts" : "Turn on urgent academy alerts"}
         title={enabled ? "Urgent alerts on" : "Turn on urgent alerts"}
-        className="tap-spring relative grid size-11 place-items-center rounded-xl bg-academy-panel border border-academy-line/15 text-academy-foreground transition hover:border-academy-blue hover:text-academy-blue disabled:cursor-wait disabled:opacity-60"
+        className="tap-spring relative grid size-11 place-items-center rounded-xl bg-academy-panel border border-academy-line/15 text-academy-foreground transition hover:border-academy-blue hover:text-academy-accent disabled:cursor-wait disabled:opacity-60"
       >
         {enabled ? <><Bell size={19} aria-hidden="true"/><span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-academy-blue"/></> : <BellOff size={19} aria-hidden="true"/>}
       </button>

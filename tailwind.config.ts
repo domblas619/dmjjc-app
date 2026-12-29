@@ -19,6 +19,7 @@ const config: Config = {
           foreground: "rgb(var(--academy-foreground) / <alpha-value>)",
           muted: "rgb(var(--academy-muted) / <alpha-value>)",
           blue: "#00aeef",
+          accent: "#63D2FF",
           citrus: "#D9FF32",
           sand: "#e7ded0",
           mist: "rgb(var(--academy-muted) / <alpha-value>)"

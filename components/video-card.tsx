@@ -19,7 +19,7 @@ export function VideoCard({ video }: { video: Video }) {
             <div className="media-frame size-full" />
           )}
           <span className="absolute inset-0 grid place-items-center bg-academy-black/20">
-            <PlayCircle className="text-academy-blue" size={54} aria-hidden="true" />
+            <PlayCircle className="text-academy-accent" size={54} aria-hidden="true" />
           </span>
         </div>
       </Link>
@@ -29,13 +29,13 @@ export function VideoCard({ video }: { video: Video }) {
           <Badge>{video.level}</Badge>
         </div>
         <Link href={`/videos/${video.slug}`} className="block">
-          <h3 className="mt-4 font-display text-2xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-blue sm:text-3xl">{video.title}</h3>
+          <h3 className="mt-4 font-display text-2xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-accent sm:text-3xl">{video.title}</h3>
         </Link>
         <p className="mt-3 whitespace-pre-line text-sm leading-6 text-academy-mist">{truncateText(video.description)}</p>
         {shouldTruncate && (
           <Link
             href={`/videos/${video.slug}`}
-            className="tap-spring mt-3 inline-flex min-h-10 items-center gap-2 border-b-2 border-academy-blue text-xs font-semibold text-academy-blue hover:text-academy-foreground"
+            className="tap-spring mt-3 inline-flex min-h-10 items-center gap-2 border-b-2 border-academy-blue text-xs font-semibold text-academy-accent hover:text-academy-foreground"
           >
             Read more
             <ArrowRight size={15} aria-hidden="true" />
@@ -46,7 +46,7 @@ export function VideoCard({ video }: { video: Video }) {
             href={video.ctaUrl}
             target="_blank"
             rel="noreferrer"
-            className="tap-spring mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-academy-blue text-sm font-black uppercase tracking-[.14em] text-academy-blue hover:text-academy-foreground"
+            className="tap-spring mt-5 inline-flex min-h-11 items-center gap-2 border-b-2 border-academy-blue text-sm font-black uppercase tracking-[.14em] text-academy-accent hover:text-academy-foreground"
           >
             {video.ctaLabel}
             <ArrowRight size={16} aria-hidden="true" />

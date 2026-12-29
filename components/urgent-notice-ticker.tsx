@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/badge";
+import {announcementHref} from "@/lib/announcement-display";
 import type { Announcement } from "@/lib/types";
 
 function excerpt(value: string) {
@@ -31,7 +32,7 @@ export function UrgentNoticeTicker({ announcements }: { announcements: Announcem
           </p>
         </div>
         <Link
-          href={showCta && primary.ctaUrl ? primary.ctaUrl : "/updates"}
+          href={showCta && primary.ctaUrl ? primary.ctaUrl : announcementHref(primary.slug)}
           target={showCta && primary.ctaUrl ? "_blank" : undefined}
           rel={showCta && primary.ctaUrl ? "noreferrer" : undefined}
           className="tap-spring inline-flex min-h-11 self-start shrink-0 items-center gap-2 rounded-lg bg-academy-charcoal px-3 text-sm font-semibold text-academy-accent hover:text-academy-foreground"

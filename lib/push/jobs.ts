@@ -41,7 +41,7 @@ async function processJob(id:string) {
       }));
       for(const {recipient,result} of outcomes) {
         job.states[recipient]=nextRecipientState(job.states[recipient],result);
-        if(result==="accepted") sent++; else failed++;
+        if(result==="accepted") sent++; else if(result!=="skipped") failed++;
       }
       await redis.set(key,job,{ex:retentionSeconds});
     }

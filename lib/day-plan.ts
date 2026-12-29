@@ -8,7 +8,7 @@ export const programs: {value:Program;label:string}[]=[
   {value:"kids",label:"Kids"},{value:"teens",label:"Teens"},{value:"open-mat",label:"Open Mat"}
 ];
 export type DayPlan={day:TodaySchedule;status:SiteStatus|null;items:TodayScheduleItem[];events:AcademyEvent[];special:boolean;uncertain:boolean};
-export function resolveDay(day:TodaySchedule,events:AcademyEvent[],manual?:SiteStatus|null):DayPlan{
+export function resolveDay(day:TodaySchedule,events:AcademyEvent[],manual?:SiteStatus|null,cmsUncertain=false):DayPlan{
   const onDay=events.filter(e=>e.startDate<=day.dateKey && (e.endDate||e.startDate)>=day.dateKey);
   const explicit=manual&&!manual.isDefault?manual:calendarStatusForDate(onDay,day.dateKey,day.dateKey);
   const closure=day.notices.find(n=>n.type==="Closure");
@@ -16,7 +16,7 @@ export function resolveDay(day:TodaySchedule,events:AcademyEvent[],manual?:SiteS
   const status=explicit || (closure?{title:closure.title,statusType:"Closed" as const,message:closure.description||"Regular classes are not scheduled.",updatedAt:day.dateKey}:null);
   const closed=status?.statusType==="Closed"||status?.statusType==="Holiday Closure";
   const modified=status?.statusType==="Modified Schedule";
-  const uncertain=day.feedStatus!=="complete" || (Boolean(closure)&&modified);
+  const uncertain=cmsUncertain||day.feedStatus!=="complete" || (Boolean(closure)&&modified);
   const items=closed||day.hasClosure?[]:modified?day.items.filter(item=>item.isRecurring===false):day.items;
   return {day,status,items,events:onDay,special:!closed&&Boolean(modified||specialItems.length),uncertain};
 }

@@ -5,7 +5,7 @@ import { announcementPublishDate } from "@/lib/announcement-schedule";
 import type { Announcement } from "@/lib/types";
 
 const schedulerLaunch = "2026-07-03T00:00:00-10:00";
-type ScheduledAnnouncement = Pick<Announcement,"title"|"body"|"publishedAt"|"scheduleForLater"|"scheduleDate"|"scheduleTime"|"scheduleTimeZone"|"expiresAt"> & {
+type ScheduledAnnouncement = Pick<Announcement,"title"|"body"|"category"|"publishedAt"|"scheduleForLater"|"scheduleDate"|"scheduleTime"|"scheduleTimeZone"|"expiresAt"> & {
   _id:string;sendPushAlert?:boolean;
 };
 
@@ -16,7 +16,7 @@ export function announcementReminderId(announcementId: string, effectivePublishD
 async function getDueAnnouncements() {
   if (!hasSanityConfig) return [];
   return urgentClient.fetch<ScheduledAnnouncement[]>(
-    `*[_type=="announcement" && sendPushAlert==true]{_id,title,body,publishedAt,scheduleForLater,scheduleDate,scheduleTime,scheduleTimeZone,expiresAt,sendPushAlert}`,
+    `*[_type=="announcement" && sendPushAlert==true]{_id,title,body,category,publishedAt,scheduleForLater,scheduleDate,scheduleTime,scheduleTimeZone,expiresAt,sendPushAlert}`,
     {}, {cache:"no-store"}
   );
 }
@@ -35,7 +35,7 @@ export async function sendDueAnnouncementAlerts(date = new Date()) {
   for(const announcement of announcements){
     const result=await dispatchPushJob(announcementReminderId(announcement._id,announcement.effectivePublishDate),{
       title:announcement.title||"Academy Update",body:announcement.body||"There is a new important academy update.",
-      url:"/updates",tag:`announcement-${announcement._id}`
+      url:"/updates",tag:`announcement-${announcement._id}`,category:["Schedule","Closure"].includes(announcement.category)?"urgent":"general"
     });
     sent+=result.sent;failed+=result.failed;if(result.skipped)alreadySent++;
     results.push({announcement:announcement.title,...result});

@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, PlayCircle } from "lucide-react";
+import { ExternalLink, PlayCircle } from "lucide-react";
 import { Badge } from "@/components/badge";
 import { ImageLightbox } from "@/components/image-lightbox";
 import { formatDate } from "@/lib/format";
 import { calendarImpactLabel } from "@/lib/calendar-status";
+import { AnnouncementCard } from "@/components/announcement-card";
 import { truncateText } from "@/lib/video-embed";
 import type { AcademyEvent, Announcement, Video } from "@/lib/types";
 
@@ -63,48 +64,7 @@ export function EventPreviewList({ events }: { events: AcademyEvent[] }) {
 }
 
 export function AnnouncementPreviewList({ announcements }: { announcements: Announcement[] }) {
-  return (
-    <div className="space-y-3">
-      {announcements.map((announcement) => (
-        <article key={announcement.slug} className={`grid gap-3 rounded-xl border border-academy-line/10 bg-academy-panel p-4 ${announcement.image ? "sm:grid-cols-[7rem_1fr] sm:items-start" : ""}`}>
-          {announcement.image && (
-            <ImageLightbox src={announcement.image} alt={announcement.title}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-academy-line/10 bg-academy-charcoal">
-                <Image
-                  src={announcement.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 640px) 7rem, 100vw"
-                  className="object-cover transition duration-500 group-hover/image:scale-[1.03]"
-                />
-              </div>
-            </ImageLightbox>
-          )}
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-xl font-semibold leading-tight text-academy-foreground md:text-2xl">{announcement.title}</h3>
-              {announcement.isPinned && <Badge tone="amber" className="px-2 py-0.5 text-[10px] tracking-[.12em]">Pinned</Badge>}
-            </div>
-            <p className="mt-2 text-xs font-semibold text-academy-muted">
-              {announcement.category} · {formatDate(announcement.publishedAt)}
-            </p>
-            <p className="mt-2 text-sm font-medium leading-6 text-academy-mist">{truncateText(announcement.body, 150)}</p>
-            {(announcement.showCta ?? Boolean(announcement.ctaLabel && announcement.ctaUrl)) && announcement.ctaLabel && announcement.ctaUrl && (
-              <Link
-                href={announcement.ctaUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="tap-spring mt-3 inline-flex min-h-9 items-center gap-2 border-b border-academy-blue text-xs font-semibold text-academy-accent hover:text-academy-foreground"
-              >
-                {announcement.ctaLabel}
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        </article>
-      ))}
-    </div>
-  );
+  return <div className="space-y-2">{announcements.map(announcement=><AnnouncementCard key={announcement.slug} announcement={announcement}/>)}</div>;
 }
 
 export function FeaturedVideoPreview({ video }: { video: Video }) {
@@ -122,7 +82,7 @@ export function FeaturedVideoPreview({ video }: { video: Video }) {
         <span className="mt-1 block font-display text-xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-accent md:text-2xl">
           {video.title}
         </span>
-        <span className="mt-2 block text-sm font-medium leading-6 text-academy-mist">{truncateText(video.description, 150)}</span>
+        <span className="mt-2 block text-sm font-medium leading-6 text-academy-mist">{truncateText(video.description.replace(/\*\*/g,""), 150)}</span>
       </span>
     </Link>
   );

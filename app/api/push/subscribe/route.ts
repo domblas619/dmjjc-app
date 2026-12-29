@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { allowPushRegistration, hasPushStorage, removePushSubscription, savePushSubscription } from "@/lib/push/store";
-import { validPushEndpoint, validPushSubscription } from "@/lib/push/validation";
+import { validPushEndpoint, validPushSubscription, validAlertPreferences } from "@/lib/push/validation";
 
 export const runtime = "nodejs";
 
@@ -33,7 +33,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "Invalid push subscription." }, { status: 400 });
   }
 
-  await savePushSubscription(subscription);
+  if(body?.preferences!==undefined&&!validAlertPreferences(body.preferences))
+    return NextResponse.json({ok:false,message:"Choose at least one alert preference."},{status:400});
+  await savePushSubscription({endpoint:subscription.endpoint,expirationTime:subscription.expirationTime,keys:{p256dh:subscription.keys.p256dh,auth:subscription.keys.auth},preferences:body?.preferences});
   return NextResponse.json({ ok: true });
 }
 

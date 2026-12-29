@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {CalendarMemberPreview} from '../components/MemberPreview'
 
 export const event = defineType({
   name: 'event',
@@ -160,6 +161,7 @@ export const event = defineType({
       description: 'Add the destination URL for the button.',
       hidden: ({document}) => !document?.showCta,
     }),
+    defineField({name:'memberPreview',title:'Member-facing preview',type:'string',readOnly:true,group:'publishing',components:{input:CalendarMemberPreview}}),
     defineField({name: 'image', group: 'details', title: 'Image', type: 'image', options: {hotspot: true}}),
     defineField({name: 'isFeatured', title: 'Featured (legacy)', type: 'boolean', group: 'publishing', hidden: true}),
   ],

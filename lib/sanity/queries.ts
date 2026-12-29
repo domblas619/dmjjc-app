@@ -7,14 +7,12 @@ import {
   fallbackVideos
 } from "@/lib/fallback-data";
 import { isAnnouncementPublishedToday } from "@/lib/content-filters";
-import { calendarStatusForDate } from "@/lib/calendar-status";
 import { announcementPublishDate } from "@/lib/announcement-schedule";
 import type { AcademyEvent, Announcement, SiteStatus, Video } from "@/lib/types";
 
 const imageProjection = `"image": image.asset->url`;
 const thumbProjection = `"thumbnail": thumbnail.asset->url`;
 const exceptionStatusTypes = ["Closed", "Modified Schedule", "Event Day", "Holiday Closure"];
-const statusEventTypes = ["Closure", "Holiday", "Special Schedule"];
 const timeZone = "America/Los_Angeles";
 
 export const sanityCacheTags = {
@@ -69,7 +67,7 @@ function zonedDayStart(dateKey: string) {
   return new Date(utcGuess.getTime() - offsetMs);
 }
 
-export async function getSiteStatus(): Promise<SiteStatus> {
+export async function getManualSiteStatus(): Promise<SiteStatus> {
   noStore();
   if (!hasSanityConfig) return fallbackStatus;
   const today = todayInTimeZone();
@@ -91,21 +89,6 @@ export async function getSiteStatus(): Promise<SiteStatus> {
 
   if (data) return data;
 
-  const statusEvents = await urgentClient.fetch<AcademyEvent[]>(
-    `*[
-      _type == "event" && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now())) &&
-      (eventType in $statusEventTypes || defined(scheduleImpact) || defined(dayOverrides)) &&
-      startDate <= $today &&
-      coalesce(endDate, startDate) >= $today
-    ] | order(startDate asc){
-      title, description, eventType, startDate, endDate, scheduleImpact, dayOverrides[]{date, impact, message}
-    }`,
-    { statusEventTypes, today: today.dateKey },
-    { cache: "no-store" }
-  );
-  const derivedStatus = calendarStatusForDate(statusEvents || [], today.dateKey, new Date().toISOString());
-  if (derivedStatus) return derivedStatus;
-
   return fallbackStatus;
 }
 
@@ -121,10 +104,12 @@ export async function getAnnouncements(): Promise<Announcement[]> {
   );
   const now = new Date();
   const visibleAnnouncements = (data || fallbackAnnouncements)
-    .map((announcement) => ({
-      ...announcement,
-      publishedAt: announcementPublishDate(announcement).toISOString()
-    }))
+    .flatMap((announcement) => {
+      try {
+        const date=announcementPublishDate(announcement);
+        return Number.isFinite(date.getTime())?[{...announcement,publishedAt:date.toISOString()}]:[];
+      } catch {return [];}
+    })
     .filter((announcement) => {
       const publishDate = new Date(announcement.publishedAt);
       const expirationDate = announcement.expiresAt ? new Date(announcement.expiresAt) : null;
@@ -132,24 +117,23 @@ export async function getAnnouncements(): Promise<Announcement[]> {
     });
 
   return visibleAnnouncements.sort((a, b) => {
-    const todayPriority = Number(isAnnouncementPublishedToday(b)) - Number(isAnnouncementPublishedToday(a));
-    if (todayPriority !== 0) return todayPriority;
-
     const pinnedPriority = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
     if (pinnedPriority !== 0) return pinnedPriority;
+    const todayPriority = Number(isAnnouncementPublishedToday(b)) - Number(isAnnouncementPublishedToday(a));
+    if (todayPriority !== 0) return todayPriority;
 
     return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
   });
 }
 
-export async function getEvents(): Promise<AcademyEvent[]> {
+export async function getEvents(fresh=false): Promise<AcademyEvent[]> {
   if (!hasSanityConfig) return fallbackEvents;
   const data = await client.fetch<AcademyEvent[]>(
     `*[_type == "event" && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now()))] | order(startDate asc){
       title, "slug": coalesce(slug.current,_id), startDate, endDate, publishAt, time, location, eventType, description, isFeatured, statusBadge, registrationUrl, showCta, ctaLabel, ctaUrl, audience, scheduleImpact, dayOverrides[]{date,impact,message}, ${imageProjection}
     }`,
     {},
-    { next: { revalidate: 60, tags: [sanityCacheTags.events] } }
+    fresh?{cache:"no-store"}:{ next: { revalidate: 60, tags: [sanityCacheTags.events] } }
   );
   return data || fallbackEvents;
 }
@@ -158,7 +142,7 @@ export async function getVideos(): Promise<Video[]> {
   if (!hasSanityConfig) return fallbackVideos;
   const data = await client.fetch<Video[]>(
     `*[_type == "video" && (!defined(publishedAt) || dateTime(publishedAt) <= dateTime(now()))] | order(publishedAt desc){
-      title, "slug": slug.current, description, category, level, videoUrl, isFeatured, publishedAt, showCta, ctaLabel, ctaUrl, ${thumbProjection}
+      title, "slug": slug.current, description, category, level, instructor, duration, tags, videoUrl, isFeatured, publishedAt, showCta, ctaLabel, ctaUrl, ${thumbProjection}
     }`,
     {},
     { next: { revalidate: 60, tags: [sanityCacheTags.videos] } }

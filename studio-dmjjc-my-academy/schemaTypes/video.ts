@@ -40,6 +40,9 @@ export const video = defineType({
       },
       validation: (Rule) => Rule.required(),
     }),
+    defineField({name:'instructor',title:'Instructor (optional)',type:'string'}),
+    defineField({name:'duration',title:'Duration (optional)',type:'string',description:'Example: 4:32'}),
+    defineField({name:'tags',title:'Technique tags (optional)',type:'array',of:[{type:'string'}],options:{layout:'tags'}}),
     defineField({name: 'thumbnail', title: 'Thumbnail', type: 'image', options: {hotspot: true}}),
     defineField({
       name: 'videoUrl',

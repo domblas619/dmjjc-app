@@ -16,3 +16,10 @@ test("pinning and closure labels cannot override explicit announcement alert opt
  assert.equal(maySendAnnouncement({publishedAt:"2026-12-30T11:00:00Z",sendPushAlert:true},now),false);
  assert.ok(maySendAnnouncement({publishedAt,sendPushAlert:true},now));
 });
+test("notification categories respect opt-out and legacy subscriptions keep both",async()=>{
+ const {preferenceAllows}=await import("../lib/push/job-state.ts");
+ assert.equal(preferenceAllows({urgent:true,general:false},"general"),false);
+ assert.equal(preferenceAllows({urgent:false,general:true},"urgent"),false);
+ assert.ok(preferenceAllows(undefined,"general"));
+ assert.ok(preferenceAllows(undefined,"urgent"));
+});

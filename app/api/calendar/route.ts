@@ -7,7 +7,7 @@ import {NextResponse} from "next/server";
 export const dynamic="force-dynamic";
 export async function GET(request:Request){
  const q=new URL(request.url).searchParams,slug=q.get("event"),date=q.get("date"),classId=q.get("class");
- const events=await getEvents();
+ const events=await getEvents(true);
  let content:string|undefined;
  if(slug){
   const event=events.find(e=>e.slug===slug);

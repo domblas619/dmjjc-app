@@ -4,7 +4,10 @@ export type AnnouncementCategory =
   | "Closure"
   | "Event"
   | "Kids Program"
-  | "Adults Program";
+  | "Adults Program"
+  | "Newsletter"
+  | "Member Spotlight"
+  | "Program Updates";
 
 export type EventType =
   | "Closure"
@@ -85,6 +88,9 @@ export type Video = {
   category: VideoCategory;
   level: VideoLevel;
   thumbnail?: string;
+  duration?: string;
+  instructor?: string;
+  tags?: string[];
   videoUrl: string;
   isFeatured?: boolean;
   publishedAt: string;

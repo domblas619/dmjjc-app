@@ -1,4 +1,4 @@
-import type { StoredPushSubscription } from "./types";
+import type { StoredPushSubscription, AlertPreferences } from "./types";
 
 const knownPushHosts = [
   "fcm.googleapis.com", "android.googleapis.com", "web.push.apple.com", "push.apple.com",
@@ -29,4 +29,11 @@ export function safeNotificationPath(value: unknown): string {
     const url = new URL(value, base);
     return url.origin === base ? url.pathname + url.search + url.hash : "/";
   } catch { return "/"; }
+}
+
+
+export function validAlertPreferences(value:unknown):value is AlertPreferences {
+ if(!value||typeof value!=="object")return false;
+ const p=value as AlertPreferences;
+ return typeof p.urgent==="boolean"&&typeof p.general==="boolean"&&(p.urgent||p.general);
 }

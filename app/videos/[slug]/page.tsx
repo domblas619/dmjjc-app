@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import {FormattedText} from "@/components/formatted-text";
 import { Badge } from "@/components/badge";
 import { PageSection } from "@/components/page-section";
 import { VideoCard } from "@/components/video-card";
 import { getVideoBySlug, getVideos } from "@/lib/sanity/queries";
-import { getEmbeddableVideoUrl } from "@/lib/video-embed";
+import { getEmbeddableVideoUrl, safeExternalVideoUrl } from "@/lib/video-embed";
 
 type VideoPageProps = {
   params: Promise<{ slug: string }>;
@@ -28,27 +29,31 @@ export default async function VideoPage({ params }: VideoPageProps) {
   const related = videos.filter((item) => item.slug !== video.slug && item.category === video.category).slice(0, 3);
   const showCta = video.showCta ?? Boolean(video.ctaLabel && video.ctaUrl);
   const embedUrl = getEmbeddableVideoUrl(video.videoUrl);
+  const watchUrl=safeExternalVideoUrl(video.videoUrl);
 
   return (
     <>
       <PageSection eyebrow={video.category} title={video.title}>
         <div className="overflow-hidden border border-academy-line/10 bg-academy-black">
-          <div className="aspect-video bg-black">
+          {embedUrl&&<div className="aspect-video bg-black">
             <iframe
               className="size-full"
+              loading="lazy"
               src={embedUrl}
               title={video.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
-          </div>
+          </div>}
           <div className="border-t border-academy-line/10 p-5 md:p-7">
             <div className="flex flex-wrap gap-2">
               <Badge tone="blue">{video.category}</Badge>
               <Badge>{video.level}</Badge>
             </div>
-            <p className="mt-5 text-lg font-medium leading-8 text-academy-mist">{video.description}</p>
+            {watchUrl&&<Link href={watchUrl} target="_blank" rel="noreferrer" className="tap-spring mt-2 min-h-11 flex items-center gap-2 text-sm text-academy-accent font-semibold">{embedUrl?"Open video on original site":"Watch video"} <ArrowRight size={16}/></Link>}
+            {video.instructor&&<p className="mt-2 text-sm text-academy-muted">{video.instructor}</p>}
+            <p className="mt-5 text-base leading-7 whitespace-pre-line text-academy-mist"><FormattedText value={video.description}/></p>
             {showCta && video.ctaLabel && video.ctaUrl && (
               <Link
                 href={video.ctaUrl}

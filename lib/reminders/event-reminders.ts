@@ -162,7 +162,8 @@ export async function sendDueEventReminders(date = new Date()) {
       title: reminderTitle(event, window),
       body: reminderBody(event, window),
       url: "/events",
-      tag: `event-reminder-${event._id}-${window.type}`
+      tag: `event-reminder-${event._id}-${window.type}`,
+      category:classImpactForDate({...event,description:event.description||""},window.targetDate)==="regular"?"general":"urgent"
     });
 
     if (result.skipped) alreadySent++;

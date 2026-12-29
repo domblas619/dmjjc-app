@@ -28,9 +28,11 @@ function subscriptionKey(endpoint: string) {
 export async function savePushSubscription(subscription: StoredPushSubscription) {
   if (!redis) throw new Error("Push subscription storage is not configured.");
   const id = endpointId(subscription.endpoint);
+  const prior=await redis.get<StoredPushSubscription>(`${subscriptionKeyPrefix}${id}`);
+  const record={...subscription,preferences:subscription.preferences||prior?.preferences};
   await Promise.all([
     redis.sadd(endpointSetKey, id),
-    redis.set(`${subscriptionKeyPrefix}${id}`, subscription)
+    redis.set(`${subscriptionKeyPrefix}${id}`, record)
   ]);
 }
 

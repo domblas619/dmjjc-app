@@ -66,3 +66,9 @@ export function isScheduledCalendarAlertDue(event:{publishAt?:unknown;sendPushAl
   const end=event.endDate||event.startDate;
   return typeof end==="string" && end>=today && Date.parse(event.publishAt) > now.getTime()-24*60*60*1000;
 }
+
+export function calendarAlertCategory(event:{scheduleImpact?:unknown;eventType?:unknown;dayOverrides?:unknown}):"urgent"|"general" {
+  if(Array.isArray(event.dayOverrides)&&event.dayOverrides.some(day=>day?.impact==="closed"||day?.impact==="modified"))return "urgent";
+  if(event.scheduleImpact!=null)return event.scheduleImpact==="closed"||event.scheduleImpact==="modified"?"urgent":"general";
+  return ["Closure","Holiday","Special Schedule"].includes(String(event.eventType))?"urgent":"general";
+}

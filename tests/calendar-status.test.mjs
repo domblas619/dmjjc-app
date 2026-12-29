@@ -34,3 +34,9 @@ test("scheduled calendar entries are hidden and do not notify until release",asy
  assert.ok(isCalendarPublished({},before));
  assert.equal(isScheduledCalendarAlertDue(e,new Date("2027-01-02T18:00:00Z")),false);
 });
+test("holiday with regular classes is general; modified dates are urgent",async()=>{
+ const {calendarAlertCategory}=await import("../lib/calendar-status.ts");
+ assert.equal(calendarAlertCategory({eventType:"Holiday",scheduleImpact:"regular"}),"general");
+ assert.equal(calendarAlertCategory({eventType:"In-House Event",scheduleImpact:"regular",dayOverrides:[{impact:"modified"}]}),"urgent");
+ assert.equal(calendarAlertCategory({eventType:"Closure"}),"urgent");
+});

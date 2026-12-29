@@ -56,6 +56,11 @@ assert.equal(calls.filter(c=>c.endsWith("/accepted")).length,1);
 values.set("dmjjc:push:reminder:historical","existing");
 assert.equal((await dispatchPushJob("historical",{title:"Fixture only",body:"No real delivery."})).skipped,true);
 assert.equal(calls.length,3);
+await savePushSubscription({...sub("accepted"),preferences:{urgent:true,general:false}});
+await savePushSubscription(sub("accepted")); // old app clients must not erase preferences
+const general=await dispatchPushJob("general-test",{title:"Fixture only",body:"No real delivery.",category:"general"});
+assert.equal(general.sent,1);assert.equal(general.failed,0);
+assert.equal(calls.filter(c=>c.endsWith("/accepted")).length,1);
 globalThis.fetch=originalFetch;
 console.log("Mock Redis + Web Push integration passed: duplicate skipped, failed recipient retried, accepted recipient not resent, legacy claim honored.");
 }

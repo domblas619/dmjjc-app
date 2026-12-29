@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {AnnouncementMemberPreview} from '../components/MemberPreview'
 
 export const announcement = defineType({
   name: 'announcement',
@@ -80,7 +81,10 @@ export const announcement = defineType({
       description: 'Use the Calendar for new dated events, holidays, and changes to classes. Announcements are for member news, newsletters, and general program updates.',
       type: 'string',
       options: {
-        list: ['General', 'Schedule', 'Closure', 'Event', 'Kids Program', 'Adults Program'],
+        list: [
+          {title:'Club news',value:'General'}, {title:'Newsletter',value:'Newsletter'}, {title:'Member spotlight',value:'Member Spotlight'}, {title:'Program update',value:'Program Updates'},
+          {title:'Kids program (legacy)',value:'Kids Program'}, {title:'Adults program (legacy)',value:'Adults Program'}, {title:'Schedule (legacy — use Calendar)',value:'Schedule'}, {title:'Closure (legacy — use Calendar)',value:'Closure'}, {title:'Event (legacy — use Calendar)',value:'Event'},
+        ],
         layout: 'radio',
       },
       validation: (Rule) => Rule.required(),
@@ -123,6 +127,7 @@ export const announcement = defineType({
       description: 'Example: Submit a Nomination, RSVP, Learn More.',
       hidden: ({document}) => !document?.showCta,
     }),
+    defineField({name:'memberPreview',title:'Member-facing preview',type:'string',readOnly:true,components:{input:AnnouncementMemberPreview}}),
     defineField({
       name: 'ctaUrl',
       title: 'Button URL',

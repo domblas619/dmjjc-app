@@ -5,12 +5,13 @@ import { Badge } from "@/components/badge";
 import { ImageLightbox } from "@/components/image-lightbox";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { calendarImpactLabel } from "@/lib/calendar-status";
 import type { AcademyEvent } from "@/lib/types";
 
-const urgentTypes = new Set(["Closure", "Holiday", "Special Schedule"]);
+
 
 export function EventCard({ event }: { event: AcademyEvent }) {
-  const urgent = urgentTypes.has(event.eventType);
+  const impact = calendarImpactLabel(event);
   const date = new Date(`${event.startDate}T12:00:00`);
   const month = new Intl.DateTimeFormat("en-US", { month: "short" }).format(date);
   const day = new Intl.DateTimeFormat("en-US", { day: "2-digit" }).format(date);
@@ -20,27 +21,27 @@ export function EventCard({ event }: { event: AcademyEvent }) {
   const ctaLabel = event.ctaLabel || "Details / RSVP";
 
   return (
-    <article className={cn("grid gap-5 border p-5 transition hover:border-academy-blue/70 md:grid-cols-[6.5rem_1fr]", urgent ? "border-academy-blue bg-academy-blue/[.07]" : "border-academy-line/10 bg-academy-panel")}>
-      <div className="flex size-24 shrink-0 flex-col items-center justify-center border border-academy-line/10 bg-academy-card/[.045] text-center">
+    <article className={cn("grid min-w-0 grid-cols-[64px_minmax(0,1fr)] gap-3 rounded-2xl border p-3 transition hover:border-academy-blue/70 sm:grid-cols-[5rem_minmax(0,1fr)] sm:p-4", impact ? "border-academy-citrus/25 bg-academy-panel" : "border-academy-line/10 bg-academy-panel")}>
+      <div className="flex size-16 shrink-0 flex-col sm:size-20 items-center justify-center rounded-xl border border-academy-line/10 bg-academy-card/[.045] text-center">
         <span className="text-xs font-black uppercase tracking-[.18em] text-academy-blue">{month}</span>
-        <span className="font-display text-5xl font-black leading-none text-academy-foreground">{day}</span>
+        <span className="font-display text-3xl font-semibold leading-none sm:text-4xl text-academy-foreground">{day}</span>
       </div>
       <div>
         {event.image && (
           <div className="mb-5 max-w-lg">
             <ImageLightbox src={event.image} alt={event.title}>
-              <div className="relative aspect-[4/3] overflow-hidden border border-academy-line/10 bg-academy-charcoal">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-academy-line/10 bg-academy-charcoal">
                 <Image src={event.image} alt="" fill sizes="(min-width: 768px) 32rem, 100vw" className="object-contain" />
               </div>
             </ImageLightbox>
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={urgent ? "amber" : "blue"}>{event.eventType}</Badge>
-          {(event.statusBadge || urgent) && <Badge tone="red">{event.statusBadge || "Check before class"}</Badge>}
+          <Badge tone={impact ? "amber" : "blue"}>{event.eventType}</Badge>
+          {impact && <Badge tone="amber">{impact}</Badge>}{event.statusBadge && event.statusBadge!==impact && <Badge tone="neutral">{event.statusBadge}</Badge>}
         </div>
-        <h3 className="mt-4 font-display text-2xl font-black uppercase leading-[.95] text-academy-foreground sm:text-3xl">{event.title}</h3>
-        <div className="mt-4 space-y-2 text-sm font-black uppercase tracking-[.12em] text-academy-muted">
+        <h3 className="mt-4 font-display text-2xl font-semibold leading-tight text-academy-foreground sm:text-3xl">{event.title}</h3>
+        <div className="mt-4 space-y-2 text-sm font-medium text-academy-muted">
           <p className="flex items-center gap-2">
             <CalendarDays size={17} className="text-academy-blue" aria-hidden="true" />
             {formatDate(event.startDate)}
@@ -58,7 +59,13 @@ export function EventCard({ event }: { event: AcademyEvent }) {
             </p>
           )}
         </div>
-        <p className="mt-4 text-base font-medium leading-7 text-academy-mist">{event.description}</p>
+        <p className="mt-3 whitespace-pre-line text-sm leading-6 text-academy-mist">{event.description}</p>
+        {!!event.dayOverrides?.length && <div className="mt-3 divide-y divide-white/10 rounded-lg bg-academy-charcoal p-3">
+          {event.dayOverrides.map(day=><div key={day.date} className="py-2 first:pt-0 last:pb-0">
+            <p className="text-xs font-semibold text-academy-blue">{formatDate(day.date)} · {day.impact==="closed"?"No regular classes":day.impact==="modified"?"Modified classes":"Regular classes"}</p>
+            {day.message&&<p className="mt-1 whitespace-pre-line text-sm leading-5 text-academy-mist">{day.message}</p>}
+          </div>)}
+        </div>}
         {ctaUrl && (
           <Link
             href={ctaUrl}

@@ -35,23 +35,23 @@ export default async function HomePage() {
 
   return (
     <>
-      <UrgentNoticeTicker announcements={todayAnnouncements} />
       <TodayStatusBanner status={effectiveStatus} schedule={todaySchedule} />
-      <HomeSection
+      <UrgentNoticeTicker announcements={todayAnnouncements} />
+      {!(["Closed","Holiday Closure","Modified Schedule"].includes(effectiveStatus.statusType)) && <HomeSection
         id="today-classes"
         title="Today's Classes"
-        description={todaySchedule.dateLabel}
+        description="Remaining classes · Pacific time"
         actionHref={todaySchedule.sourceUrl}
         actionLabel="Full Schedule"
         tone="dark"
       >
-        <TodayScheduleSection schedule={todaySchedule} compact showFullScheduleLink={false} />
-      </HomeSection>
+        <TodayScheduleSection schedule={todaySchedule} status={effectiveStatus} compact showFullScheduleLink={false} />
+      </HomeSection>}
       <HomeSection
         id="important-dates"
-        title="Important Dates"
+        title="Coming up"
         actionHref="/events"
-        actionLabel="All Events"
+        actionLabel="Calendar"
         tone="dark"
       >
         {upcomingEvents.length > 0 ? (
@@ -64,7 +64,7 @@ export default async function HomePage() {
         )}
       </HomeSection>
       <HomeSection
-        title="Member Notices"
+        title="From The Club"
         actionHref="/updates"
         actionLabel="All Updates"
         tone="warm"
@@ -80,7 +80,7 @@ export default async function HomePage() {
       </HomeSection>
       {featuredVideo && (
         <HomeSection
-          title="Training Resource"
+          title="On the mat"
           actionHref="/videos"
           actionLabel="All Videos"
           tone="dark"

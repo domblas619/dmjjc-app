@@ -15,18 +15,18 @@ export function UrgentNoticeTicker({ announcements }: { announcements: Announcem
   const showCta = primary.showCta ?? Boolean(primary.ctaLabel && primary.ctaUrl);
 
   return (
-    <section className="border-b border-academy-blue/25 bg-academy-blue/[.09]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-2.5 md:flex-row md:items-center md:justify-between md:px-8">
+    <section className="mx-auto max-w-6xl px-4 pt-2 md:px-8">
+      <div className="flex flex-col gap-3 rounded-xl border border-academy-citrus/25 bg-academy-panel p-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[.68rem] font-black uppercase tracking-[.22em] text-academy-blue">Today's Notice</p>
             <Badge tone={primary.category === "Closure" ? "red" : "amber"} className="px-2 py-0.5 text-[10px] tracking-[.12em]">{primary.category}</Badge>
             {extraCount > 0 && <Badge className="hidden px-2 py-0.5 text-[10px] tracking-[.12em] sm:inline-flex">{extraCount + 1} notices</Badge>}
           </div>
-          <p className="mt-1 font-display text-base font-black uppercase leading-tight text-academy-foreground md:text-xl">
+          <p className="mt-1 font-display text-lg font-semibold leading-tight text-academy-foreground md:text-xl">
             {primary.title}
           </p>
-          <p className="line-clamp-1 max-w-4xl text-sm font-semibold leading-6 text-academy-mist md:line-clamp-none">
+          <p className="max-w-4xl text-sm font-medium leading-6 text-academy-mist md:line-clamp-none">
             {excerpt(primary.body)}
           </p>
         </div>
@@ -34,7 +34,7 @@ export function UrgentNoticeTicker({ announcements }: { announcements: Announcem
           href={showCta && primary.ctaUrl ? primary.ctaUrl : "/updates"}
           target={showCta && primary.ctaUrl ? "_blank" : undefined}
           rel={showCta && primary.ctaUrl ? "noreferrer" : undefined}
-          className="tap-spring inline-flex min-h-10 shrink-0 items-center gap-2 border-b-2 border-academy-blue text-xs font-black uppercase tracking-[.14em] text-academy-blue hover:text-academy-foreground"
+          className="tap-spring inline-flex min-h-11 self-start shrink-0 items-center gap-2 rounded-lg bg-academy-charcoal px-3 text-sm font-semibold text-academy-blue hover:text-academy-foreground"
         >
           {showCta && primary.ctaLabel ? primary.ctaLabel : "View Notices"}
           <ArrowRight size={15} aria-hidden="true" />

@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {classImpactForDate,calendarStatusForDate,calendarImpactLabel} from "../lib/calendar-status.ts";
+const holiday={title:"Christmas week",eventType:"Holiday",startDate:"2026-12-24",endDate:"2026-12-25",description:"Schedule varies"};
+test("a holiday does not imply a full closure",()=>{assert.equal(classImpactForDate(holiday,"2026-12-24"),"modified");assert.equal(calendarStatusForDate([holiday],"2026-12-24","now").statusType,"Modified Schedule");});
+test("one entry supports different dates",()=>{const e={...holiday,scheduleImpact:"closed",dayOverrides:[{date:"2026-12-24",impact:"modified",message:"Adult open mat 10 AM; no kids classes"}]};assert.equal(calendarStatusForDate([e],"2026-12-24","now").message,"Adult open mat 10 AM; no kids classes");assert.equal(calendarStatusForDate([e],"2026-12-25","now").statusType,"Closed");assert.equal(calendarImpactLabel(e),"Schedule varies by date");assert.equal(calendarStatusForDate([e],"2026-12-26","now"),null);});
+test("holiday or event with regular classes creates no status override",()=>{assert.equal(calendarStatusForDate([{...holiday,scheduleImpact:"regular"}],"2026-12-25","now"),null);});
+test("explicit closure wins over another overlapping modified notice",()=>{assert.equal(calendarStatusForDate([holiday,{...holiday,title:"Closure",scheduleImpact:"closed"}],"2026-12-24","now").title,"Closure");});
+test("new entries send alerts and reminders only with explicit choices; legacy rules are preserved",async()=>{
+ const {calendarPublishAlert,calendarRemindersEnabled}=await import("../lib/calendar-status.ts");
+ assert.equal(calendarPublishAlert({eventType:"Holiday",scheduleImpact:"regular",sendPushAlert:false}),false);
+ assert.equal(calendarPublishAlert({eventType:"Holiday",scheduleImpact:"closed",sendPushAlert:true}),true);
+ assert.equal(calendarPublishAlert({eventType:"Holiday",sendPushAlert:false}),true);
+ assert.equal(calendarRemindersEnabled({scheduleImpact:"regular",sendReminders:false}),false);
+ assert.equal(calendarRemindersEnabled({scheduleImpact:"modified",sendReminders:true}),true);
+ assert.equal(calendarRemindersEnabled({}),true);
+});
+test("upcoming dates use Del Mar local date even after UTC midnight",async()=>{
+ const {getUpcomingEvents,pacificDateKey}=await import("../lib/content-filters.ts");
+ const evening=new Date("2026-12-29T06:00:00Z");
+ assert.equal(pacificDateKey(evening),"2026-12-28");
+ const events=[{...holiday,startDate:"2026-12-28",endDate:"2026-12-28"},{...holiday,startDate:"2026-12-27",endDate:"2026-12-27"}];
+ assert.equal(getUpcomingEvents(events,evening).length,1);
+});

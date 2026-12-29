@@ -10,7 +10,7 @@ export function VideoCard({ video }: { video: Video }) {
   const shouldTruncate = video.description.length > 150;
 
   return (
-    <article className="group overflow-hidden border border-academy-line/10 bg-academy-panel transition hover:border-academy-blue/70">
+    <article className="group overflow-hidden rounded-2xl border border-academy-line/10 bg-academy-panel transition hover:border-academy-blue/70">
       <Link href={`/videos/${video.slug}`} className="tap-spring block">
         <div className="relative aspect-video overflow-hidden bg-academy-charcoal">
           {video.thumbnail ? (
@@ -29,13 +29,13 @@ export function VideoCard({ video }: { video: Video }) {
           <Badge>{video.level}</Badge>
         </div>
         <Link href={`/videos/${video.slug}`} className="block">
-          <h3 className="mt-4 font-display text-2xl font-black uppercase leading-[.95] text-academy-foreground transition group-hover:text-academy-blue sm:text-3xl">{video.title}</h3>
+          <h3 className="mt-4 font-display text-2xl font-semibold leading-tight text-academy-foreground transition group-hover:text-academy-blue sm:text-3xl">{video.title}</h3>
         </Link>
-        <p className="mt-3 text-base font-medium leading-7 text-academy-mist">{truncateText(video.description)}</p>
+        <p className="mt-3 whitespace-pre-line text-sm leading-6 text-academy-mist">{truncateText(video.description)}</p>
         {shouldTruncate && (
           <Link
             href={`/videos/${video.slug}`}
-            className="tap-spring mt-3 inline-flex min-h-10 items-center gap-2 border-b-2 border-academy-blue text-xs font-black uppercase tracking-[.14em] text-academy-blue hover:text-academy-foreground"
+            className="tap-spring mt-3 inline-flex min-h-10 items-center gap-2 border-b-2 border-academy-blue text-xs font-semibold text-academy-blue hover:text-academy-foreground"
           >
             Read more
             <ArrowRight size={15} aria-hidden="true" />

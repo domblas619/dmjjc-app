@@ -1,7 +1,7 @@
 {
-  "name": "Del Mar Jiu-Jitsu Club",
-  "short_name": "DMJJC Hub",
-  "description": "Community Hub for Del Mar Jiu-Jitsu Club updates, events, closures, and training videos.",
+  "name": "Del Mar Jiu-Jitsu Club Community App",
+  "short_name": "DMJJC App",
+  "description": "Community App for Del Mar Jiu-Jitsu Club updates, events, closures, and training videos.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#05070a",

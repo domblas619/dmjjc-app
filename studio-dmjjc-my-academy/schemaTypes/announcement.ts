@@ -11,11 +11,12 @@ export const announcement = defineType({
       title: 'Slug',
       type: 'slug',
       options: {source: 'title', maxLength: 96},
-      validation: (Rule) => Rule.required(),
+      hidden: true,
+      description: 'Legacy URL identifier; generated IDs are used for new notices.',
     }),
     defineField({
       name: 'publishedAt',
-      title: 'Publish Immediately At',
+      title: 'Show announcement from',
       type: 'datetime',
       description:
         'Used for immediate posts. For a future post, turn on Schedule for Later below.',
@@ -75,7 +76,8 @@ export const announcement = defineType({
     }),
     defineField({
       name: 'category',
-      title: 'Category',
+      title: 'Announcement category',
+      description: 'Use the Calendar for new dated events, holidays, and changes to classes. Announcements are for member news, newsletters, and general program updates.',
       type: 'string',
       options: {
         list: ['General', 'Schedule', 'Closure', 'Event', 'Kids Program', 'Adults Program'],
@@ -85,7 +87,7 @@ export const announcement = defineType({
     }),
     defineField({name: 'body', title: 'Body', type: 'text', rows: 4, validation: (Rule) => Rule.required()}),
     defineField({name: 'image', title: 'Image', type: 'image', options: {hotspot: true}}),
-    defineField({name: 'isFeatured', title: 'Featured', type: 'boolean', initialValue: false}),
+    defineField({name: 'isFeatured', title: 'Featured (legacy)', type: 'boolean', hidden: true}),
     defineField({
       name: 'isPinned',
       title: 'Pinned Notice',
@@ -98,7 +100,7 @@ export const announcement = defineType({
       title: 'Send Push Alert',
       type: 'boolean',
       description:
-        'Turn this on when publishing an announcement that should notify subscribed members.',
+        'Explicitly request an alert. Pinned and closure notices may also be sent automatically under the existing alert rules.',
       initialValue: false,
     }),
     defineField({

@@ -14,12 +14,12 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: "Del Mar Jiu-Jitsu Club Community Hub",
+    default: "Del Mar Jiu-Jitsu Club Community App",
     template: "%s | Del Mar Jiu-Jitsu Club"
   },
   description:
     "Academy updates, events, closures, and public training resources for the Del Mar Jiu-Jitsu Club community.",
-  applicationName: "Del Mar Jiu-Jitsu Club",
+  applicationName: "DMJJC Community App",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "DMJJC Hub",
+    title: "DMJJC App",
     statusBarStyle: "black-translucent"
   },
   formatDetection: { telephone: true },

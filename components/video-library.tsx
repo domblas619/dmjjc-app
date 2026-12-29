@@ -39,13 +39,13 @@ export function VideoLibrary({ videos }: { videos: Video[] }) {
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
         <label className="block">
           <span className="text-xs font-black uppercase tracking-[.18em] text-academy-muted">Search videos</span>
-          <span className="mt-2 flex min-h-14 items-center gap-3 border border-academy-line/15 bg-academy-panel px-4 text-academy-foreground focus-within:border-academy-blue">
+          <span className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border border-academy-line/15 bg-academy-panel px-4 text-academy-foreground focus-within:border-academy-blue">
             <Search size={19} className="text-academy-blue" aria-hidden="true" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search drills, movement, no-gi..."
-              className="w-full bg-transparent text-base font-bold text-academy-foreground outline-none placeholder:text-academy-muted"
+              className="min-w-0 w-full bg-transparent text-base font-medium text-academy-foreground outline-none placeholder:text-academy-muted"
             />
           </span>
         </label>
@@ -61,8 +61,9 @@ export function VideoLibrary({ videos }: { videos: Video[] }) {
             <button
               key={filter}
               type="button"
+              aria-pressed={category===filter}
               onClick={() => setCategory(filter)}
-              className={`tap-spring shrink-0 border px-4 py-3 text-xs font-black uppercase tracking-[.16em] ${
+              className={`tap-spring min-h-11 shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold ${
                 category === filter
                   ? "border-academy-blue bg-academy-blue text-[#05080c]"
                   : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-blue"
@@ -81,8 +82,9 @@ export function VideoLibrary({ videos }: { videos: Video[] }) {
             <button
               key={filter}
               type="button"
+              aria-pressed={level===filter}
               onClick={() => setLevel(filter)}
-              className={`tap-spring shrink-0 border px-4 py-3 text-xs font-black uppercase tracking-[.16em] ${
+              className={`tap-spring min-h-11 shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold ${
                 level === filter
                   ? "border-academy-blue bg-academy-blue text-[#05080c]"
                   : "border-academy-line/15 bg-transparent text-academy-foreground hover:border-academy-blue hover:text-academy-blue"

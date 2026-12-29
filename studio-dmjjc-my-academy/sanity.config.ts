@@ -6,7 +6,7 @@ import {structure} from './structure'
 
 export default defineConfig({
   name: 'studio-dmjjc-my-academy',
-  title: 'Del Mar Jiu-Jitsu Club Community Hub',
+  title: 'Del Mar Jiu-Jitsu Club Community App',
   projectId: 'z48r70x2',
   dataset: 'production',
   plugins: [structureTool({structure}), visionTool()],

@@ -16,9 +16,9 @@ export default async function EventsPage() {
 
   return (
     <PageSection
-      eyebrow="Schedule / Events"
-      title="Important Dates"
-      description="Upcoming academy dates, holidays, special schedules, tournaments, seminars, and in-house community events."
+      eyebrow="Plan your training"
+      title="Calendar"
+      description="Upcoming club events and changes to your regular classes."
       tone="dark"
     >
       <EventsBoard events={upcomingEvents} />

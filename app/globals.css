@@ -5,28 +5,28 @@
 :root {
   color-scheme: dark;
   --dmjjc-blue: #00aeef;
-  --ink: #05080c;
-  --deep-ocean: #07131f;
-  --charcoal: #111820;
+  --ink: #15161c;
+  --deep-ocean: #202129;
+  --charcoal: #262831;
   --warm-white: #f8f7f3;
   --sand: #ebe3d7;
   --soft-gray: #9ca7b0;
   --border-light: rgba(255,255,255,0.12);
   --border-dark: rgba(0,0,0,0.10);
-  --academy-black: 5 7 10;
-  --academy-ink: 8 11 15;
-  --academy-charcoal: 16 23 34;
-  --academy-panel: 21 31 43;
+  --academy-black: 21 22 28;
+  --academy-ink: 32 33 41;
+  --academy-charcoal: 38 40 49;
+  --academy-panel: 57 60 70;
   --academy-card: 255 255 255;
   --academy-line: 255 255 255;
   --academy-foreground: 248 251 253;
-  --academy-muted: 199 213 223;
+  --academy-muted: 191 194 204;
   --page-bg-a: #05070a;
   --page-bg-b: #08111a;
   --page-glow: rgba(0, 174, 239, .18);
   --media-start: #1a2733;
   --media-end: #0d141c;
-  --header-height: 5rem;
+  --header-height: 4rem;
   --bottom-nav-height: 4.5rem;
 }
 
@@ -41,8 +41,7 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 12% 0%, var(--page-glow), transparent 30rem),
-    linear-gradient(180deg, var(--ink) 0%, var(--deep-ocean) 46%, var(--ink) 100%);
+    var(--deep-ocean);
   color: rgb(var(--academy-foreground));
 }
 
@@ -89,7 +88,7 @@ a {
 }
 
 .coastal-drift::before {
-  animation: coastal-drift 16s ease-in-out infinite alternate;
+  animation: none;
   background:
     radial-gradient(circle at 22% 20%, rgba(0, 174, 239, .14), transparent 18rem),
     linear-gradient(115deg, transparent 8%, rgba(255, 255, 255, .055) 24%, transparent 42%);
@@ -108,8 +107,8 @@ a {
 }
 
 .schedule-reveal {
-  animation: schedule-reveal 520ms cubic-bezier(.2, .85, .22, 1) both;
-  animation-delay: calc(var(--row-index, 0) * 55ms);
+  animation: schedule-reveal 180ms cubic-bezier(.2, .85, .22, 1) both;
+  animation-delay: 0ms;
 }
 
 @keyframes coastal-drift {
@@ -152,3 +151,8 @@ a {
     animation: none;
   }
 }
+
+@media(min-width:768px){:root{--header-height:5rem;}}
+:where(a,button,input,select):focus-visible {outline:2px solid var(--dmjjc-blue);outline-offset:3px;}
+.app-nav-indicator {left:0;top:0;bottom:0;width:20%;transform:translateX(calc(var(--app-index,0)*100%));transition:transform 190ms cubic-bezier(.22,.8,.3,1);}
+@media(prefers-reduced-motion:reduce){.app-nav-indicator{transition:none;}}

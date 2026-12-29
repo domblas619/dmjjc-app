@@ -2,7 +2,8 @@ import {defineField, defineType} from 'sanity'
 
 export const siteStatus = defineType({
   name: 'siteStatus',
-  title: 'Site Status',
+  title: 'Manual status override (advanced)',
+  description: 'For exceptional overrides only. Calendar entries now derive Today’s Status automatically; do not create a second record for the same closure or event.',
   type: 'document',
   fields: [
     defineField({name: 'title', title: 'Title', type: 'string', validation: (Rule) => Rule.required()}),

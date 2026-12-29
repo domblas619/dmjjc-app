@@ -1,17 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Outfit } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/outfit";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppExperience } from "@/components/app-experience";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  weight: ["400", "500", "600", "700", "800", "900"]
-});
+import { AppSetupProvider } from "@/components/app-setup";
 
 export const metadata: Metadata = {
   title: {
@@ -50,10 +45,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${outfit.variable} min-h-screen font-sans antialiased`}>
-        <Header />
-        <AppExperience>{children}</AppExperience>
-        <BottomNav />
+      <body className="min-h-screen font-sans antialiased">
+        <AppSetupProvider>
+          <Header />
+          <AppExperience>{children}</AppExperience>
+          <BottomNav />
+        </AppSetupProvider>
         <Analytics />
       </body>
     </html>

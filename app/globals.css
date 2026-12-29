@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-inter: "Inter Variable";
+  --font-outfit: "Outfit Variable";
   color-scheme: dark;
   --dmjjc-blue: #00aeef;
   --ink: #15161c;

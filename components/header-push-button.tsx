@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Bell,BellOff,X,CheckCircle2,Info} from "lucide-react";
+import {OPEN_ALERTS_EVENT} from "@/lib/app-setup";
 import type {AlertPreferences} from "@/lib/push/types";
 
 const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -31,7 +32,11 @@ export function HeaderPushButton(){
  },[]);
  const changed=saved.urgent!==preferences.urgent||saved.general!==preferences.general;
  const choices=preferences.urgent||preferences.general;
- function open(){setPreferences(saved);setMessage("");dialog.current?.showModal()}
+ function open(){setPreferences(saved);setMessage("");if(dialog.current&&!dialog.current.open)dialog.current.showModal()}
+ useEffect(()=>{
+   const show=()=>{setPreferences(saved);setMessage("");if(dialog.current&&!dialog.current.open)dialog.current.showModal()};
+   window.addEventListener(OPEN_ALERTS_EVENT,show);return()=>window.removeEventListener(OPEN_ALERTS_EVENT,show);
+ },[saved]);
  async function save(){
    if(busy||!choices)return;
    if(!supported){setMessage("On iPhone, install the Community App on your Home Screen and open it there first.");return}
@@ -81,7 +86,7 @@ export function HeaderPushButton(){
     <label className="flex items-center justify-between gap-4 rounded-xl bg-academy-panel p-4 cursor-pointer"><span><span className="block text-sm font-semibold">Urgent schedule changes</span><span className="mt-1 block text-xs text-academy-muted">Closures, holiday and class changes.</span></span><input type="checkbox" checked={preferences.urgent} onChange={e=>setPreferences(p=>({...p,urgent:e.target.checked}))} className="size-5 accent-cyan-400"/></label>
     <label className="flex items-center justify-between gap-4 rounded-xl bg-academy-panel p-4 cursor-pointer"><span><span className="block text-sm font-semibold">Club news & events</span><span className="mt-1 block text-xs text-academy-muted">Newsletters, general updates and events.</span></span><input type="checkbox" checked={preferences.general} onChange={e=>setPreferences(p=>({...p,general:e.target.checked}))} className="size-5 accent-cyan-400"/></label>
    </div>
-   {!supported&&<p className="mt-4 text-xs text-academy-muted leading-5 flex gap-2"><Info size={17} className="shrink-0 text-academy-accent"/>On iPhone, open Safari, tap Share → Add to Home Screen, then open the app from your Home Screen.</p>}
+   {!supported&&<p className="mt-4 text-xs text-academy-muted leading-5 flex gap-2"><Info size={17} className="shrink-0 text-academy-accent"/>On iPhone, open Safari, tap Share (via the page menu if needed), choose Add to Home Screen, then open the app from your Home Screen.</p>}
    {permission==="denied"&&<p className="mt-3 text-xs text-academy-citrus">Check your device notification settings to allow alerts.</p>}
    <button type="button" onClick={save} disabled={busy||!choices||(enabled&&!changed)} className="mt-5 min-h-12 w-full rounded-xl bg-academy-blue disabled:opacity-50 font-bold text-[#101319]">{busy?"Working…":enabled?"Save preferences":"Enable alerts"}</button>
    {enabled&&<button type="button" disabled={busy} onClick={disable} className="mt-2 w-full min-h-11 font-semibold text-sm text-academy-muted">Turn off all alerts</button>}

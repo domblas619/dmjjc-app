@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {ArrowRight,CalendarDays,Clock3} from "lucide-react";
+import {HomeSetupCard} from "@/components/app-setup";
 import {Badge} from "@/components/badge";
 import {ProgramPicker,useProgram} from "@/components/program-picker";
 import {ClassRows,DayNotice} from "@/components/day-plan-view";
@@ -36,6 +37,7 @@ export function NextClassHome({plans,initialMinutes}:{plans:DayPlan[];initialMin
    <div><p className="text-xs font-semibold uppercase tracking-widest text-academy-muted">{today.day.dateLabel}</p><h1 className="font-display text-3xl font-semibold tracking-tight">Your training</h1></div>
    <Link href="/events" className="tap-spring flex min-h-11 items-center gap-2 rounded-xl bg-academy-charcoal px-3 text-sm font-semibold text-academy-accent"><CalendarDays size={18}/>Calendar</Link>
   </div>
+  <HomeSetupCard />
   <div className="space-y-3 rounded-2xl bg-academy-panel border border-white/10 p-4 sm:p-5">
     <ProgramPicker program={program} onSelect={select}/>
     <DayNotice plan={today}/>

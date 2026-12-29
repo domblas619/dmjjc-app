@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Globe, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { CtaButton } from "@/components/cta-button";
+import {ContactSetupLink} from "@/components/app-setup";
 import { PageSection } from "@/components/page-section";
 
 export const metadata: Metadata = {
@@ -25,15 +26,16 @@ export default function ContactPage() {
       description="Questions about the Community App? Contact the academy and we'll help you out."
       tone="warm"
     >
+      <ContactSetupLink />
       <div>
         {items.map(({ icon: Icon, label, value, href }) => (
-          <article key={label} className="grid gap-4 border-t border-academy-line/15 py-5 last:border-b md:grid-cols-[.6fr_1.4fr] md:items-center">
+          <article key={label} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 border-t border-academy-line/15 py-5 last:border-b md:grid-cols-[minmax(0,.6fr)_minmax(0,1.4fr)] md:items-center">
             <div className="flex items-center gap-3">
               <Icon className="text-academy-accent" size={24} aria-hidden="true" />
               <h2 className="text-sm font-black uppercase tracking-[.16em] text-academy-muted">{label}</h2>
             </div>
             {href ? (
-              <a className="block font-display text-xl font-black uppercase leading-7 text-academy-foreground hover:text-academy-accent sm:text-2xl sm:leading-8" href={href}>{value}</a>
+              <a className="block min-w-0 [overflow-wrap:anywhere] font-display text-xl font-black uppercase leading-7 text-academy-foreground hover:text-academy-accent sm:text-2xl sm:leading-8" href={href}>{value}</a>
             ) : (
               <p className="font-display text-xl font-black uppercase leading-7 text-academy-foreground sm:text-2xl sm:leading-8">{value}</p>
             )}

@@ -5,6 +5,7 @@ import "./globals.css";
 import { Header } from "@/components/header";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppExperience } from "@/components/app-experience";
+import { AppSetupProvider } from "@/components/app-setup";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({
@@ -51,9 +52,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${inter.variable} ${outfit.variable} min-h-screen font-sans antialiased`}>
-        <Header />
-        <AppExperience>{children}</AppExperience>
-        <BottomNav />
+        <AppSetupProvider>
+          <Header />
+          <AppExperience>{children}</AppExperience>
+          <BottomNav />
+        </AppSetupProvider>
         <Analytics />
       </body>
     </html>

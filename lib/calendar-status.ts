@@ -53,3 +53,16 @@ export function calendarPublishAlert(event: {eventType?:unknown; scheduleImpact?
 export function calendarRemindersEnabled(event:{scheduleImpact?:unknown;sendReminders?:unknown}):boolean {
   return event.scheduleImpact === undefined || event.scheduleImpact === null || event.sendReminders === true;
 }
+
+
+// Legacy Calendar records have no publishAt and remain visible immediately.
+export function isCalendarPublished(event: {publishAt?:unknown}, now = new Date()) {
+  return event.publishAt == null || (typeof event.publishAt === "string" && Number.isFinite(Date.parse(event.publishAt)) && Date.parse(event.publishAt) <= now.getTime());
+}
+
+export function isScheduledCalendarAlertDue(event:{publishAt?:unknown;sendPushAlert?:unknown;startDate?:unknown;endDate?:unknown}, now=new Date()) {
+  if(event.sendPushAlert!==true || typeof event.publishAt!=="string" || !isCalendarPublished(event,now))return false;
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+  const end=event.endDate||event.startDate;
+  return typeof end==="string" && end>=today && Date.parse(event.publishAt) > now.getTime()-24*60*60*1000;
+}

@@ -4,21 +4,20 @@ import type { StoredPushSubscription } from "@/lib/push/types";
 
 const endpointSetKey = "dmjjc:push:endpoints";
 const subscriptionKeyPrefix = "dmjjc:push:subscription:";
-const reminderKeyPrefix = "dmjjc:push:reminder:";
 
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_REDIS_KV_REST_API_URL;
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_KV_REST_API_TOKEN;
 
 export const hasPushStorage = Boolean(redisUrl && redisToken);
 
-const redis = hasPushStorage
+export const redis = hasPushStorage
   ? new Redis({
       url: redisUrl as string,
       token: redisToken as string
     })
   : null;
 
-function endpointId(endpoint: string) {
+export function endpointId(endpoint: string) {
   return createHash("sha256").update(endpoint).digest("hex");
 }
 
@@ -58,14 +57,13 @@ export async function getPushSubscriptionCount() {
   return redis.scard(endpointSetKey);
 }
 
-export async function claimReminderSend(reminderId: string) {
-  if (!redis) return { claimed: false, reason: "Push reminder storage is not configured." };
-
-  const key = `${reminderKeyPrefix}${reminderId}`;
-  const result = await redis.set(key, new Date().toISOString(), {
-    nx: true,
-    ex: 60 * 60 * 24 * 45
-  });
-
-  return { claimed: result === "OK" };
+// Limit churn on the public registration endpoint; identifiers are hashed
+// and the bucket expires quickly. It never stores raw IP addresses.
+export async function allowPushRegistration(clientAddress: string) {
+  if (!redis) return false;
+  const key = "dmjjc:push:register-rate:" + endpointId(clientAddress) + ":" + Math.floor(Date.now()/60000);
+  const count = await redis.eval<string[],number>(
+    "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],120) end; return n",[key],[]
+  );
+  return count<=30;
 }

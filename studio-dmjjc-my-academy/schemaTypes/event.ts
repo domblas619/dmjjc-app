@@ -109,6 +109,10 @@ export const event = defineType({
       description: 'Optional. Example: All Students, Kids Program, Adults, Parents.',
     }),
     defineField({
+      name: 'publishAt', title: 'Show in the app from (optional)', type: 'datetime', group: 'publishing',
+      description: 'Leave blank to show as soon as you publish. Set a future date and time and then publish the document; the Community App and its push alert stay hidden until then. Verify the displayed time zone before publishing.',
+    }),
+    defineField({
       name: 'sendPushAlert',
       title: 'Send a push alert on publish',
       type: 'boolean',

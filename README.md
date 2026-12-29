@@ -126,7 +126,7 @@ UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_rest_token
 
 Vercel's Upstash integration may create `UPSTASH_REDIS_KV_REST_API_URL` and `UPSTASH_REDIS_KV_REST_API_TOKEN` instead. The app supports those names too.
 
-The homepage shows an urgent alerts opt-in card. If push keys or Redis are missing, the app still runs and explains setup is needed.
+The header shows an urgent alerts opt-in button. If push keys or Redis are missing, the app still runs and explains setup is needed.
 
 To send a notification manually:
 
@@ -167,9 +167,11 @@ Use a Sanity webhook projection like:
 }
 ```
 
-The webhook route sends notifications for content with `Send Push Alert` enabled. It also sends automatically for urgent content: closed/modified/event-day status updates, closure/holiday/special-schedule events, pinned announcements, and closure announcements.
+Announcements send push notifications only when `Send Push Alert` is enabled; pinning is independent. Legacy urgent status and calendar rules remain compatible. New calendar entries require explicit opt-in. Scheduled delivery uses a durable, deduplicated queue and retries failed recipients without resending to recipients already accepted by the push service.
 
 Publish-now announcements send immediately from the Sanity webhook. For announcements that should go out later, turn on `Schedule for Later`, choose the publish date and time, and select either Pacific Time (Del Mar) or Hawaii Time. It is safe to publish the Sanity document immediately: the app stays hidden and the alert is held until the calculated schedule time. Scheduled announcement alerts are handled by `/api/cron/announcements`, and GitHub Actions checks that endpoint every five minutes. A 24-hour catch-up window covers delayed workflow runs, while Redis deduplication prevents duplicate alerts between the webhook and scheduler.
+
+Calendar entries may also specify a future “Show in the app from” date/time; when published, the app hides them until that time, and the same five-minute scheduler delivers requested alerts. Video visibility follows its publish date.
 
 Event and closure reminders are sent by GitHub Actions calling `/api/cron/reminders`:
 

@@ -1,6 +1,5 @@
 import { client, hasSanityConfig } from "@/lib/sanity/client";
-import { claimReminderSend } from "@/lib/push/store";
-import { sendPushToAll } from "@/lib/push/send";
+import { dispatchPushJob } from "@/lib/push/jobs";
 import { classImpactForDate, calendarRemindersEnabled } from "@/lib/calendar-status";
 import type { EventType, ScheduleImpact, DayScheduleOverride } from "@/lib/types";
 
@@ -115,7 +114,7 @@ async function getEventsForReminderDate(dateKey: string) {
 
   return client.fetch<ReminderEvent[]>(
     `*[
-      _type == "event" &&
+      _type == "event" && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now())) &&
       startDate == $dateKey &&
       eventType in ["Closure", "Holiday", "Tournament", "In-House Event", "Seminar", "Special Schedule"]
     ] | order(startDate asc, title asc){
@@ -159,21 +158,14 @@ export async function sendDueEventReminders(date = new Date()) {
 
   for (const event of events) {
     const id = reminderId(event, window);
-    const claim = await claimReminderSend(id);
-
-    if (!claim.claimed) {
-      alreadySent += claim.reason ? 0 : 1;
-      results.push({ event: event.title, skipped: true, reason: claim.reason || "Already sent." });
-      continue;
-    }
-
-    const result = await sendPushToAll({
+    const result = await dispatchPushJob(id, {
       title: reminderTitle(event, window),
       body: reminderBody(event, window),
       url: "/events",
       tag: `event-reminder-${event._id}-${window.type}`
     });
 
+    if (result.skipped) alreadySent++;
     sent += result.sent;
     failed += result.failed;
     results.push({ event: event.title, ...result });

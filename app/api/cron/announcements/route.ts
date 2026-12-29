@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { sendDueCalendarAlerts } from "@/lib/reminders/calendar-publishing";
+import { retryPendingPushJobs } from "@/lib/push/jobs";
 import { sendDueAnnouncementAlerts } from "@/lib/reminders/announcement-publishing";
 
 export const runtime = "nodejs";
@@ -10,5 +12,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
   }
 
-  return NextResponse.json(await sendDueAnnouncementAlerts());
+  const retries = await retryPendingPushJobs();
+  return NextResponse.json({...await sendDueAnnouncementAlerts(),calendar:await sendDueCalendarAlerts(),retries});
 }

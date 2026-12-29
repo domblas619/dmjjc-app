@@ -11,6 +11,7 @@ export type TodayScheduleItem = {
   location?: string;
   startMinutes: number;
   endMinutes: number;
+  isRecurring?: boolean;
 };
 
 export type TodayScheduleNotice = {
@@ -23,6 +24,7 @@ export type TodayScheduleNotice = {
 
 export type TodaySchedule = {
   dateLabel: string;
+  dateKey: string;
   items: TodayScheduleItem[];
   notices: TodayScheduleNotice[];
   hasClosure: boolean;
@@ -74,8 +76,7 @@ type IcsProperty = {
   value: string;
 };
 
-function todayParts() {
-  const now = new Date();
+function todayParts(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -88,12 +89,12 @@ function todayParts() {
   }).formatToParts(now);
   const getPart = (type: string) => parts.find((part) => part.type === type)?.value || "";
   const dateKey = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
-  const date = new Date(`${dateKey}T12:00:00`);
+  const date = new Date(`${dateKey}T12:00:00Z`);
   const currentMinutes = Number(getPart("hour")) * 60 + Number(getPart("minute"));
 
   return {
     dateKey,
-    dayCode: dayCodes[date.getDay()],
+    dayCode: dayCodes[date.getUTCDay()],
     currentMinutes,
     dateLabel: new Intl.DateTimeFormat("en-US", {
       timeZone,
@@ -293,7 +294,7 @@ function uniqueScheduleItems(items: TodayScheduleItem[]) {
   });
 }
 
-function happensToday(
+export function happensToday(
   event: ParsedEvent,
   dateKey: string,
   dayCode: string,
@@ -304,7 +305,34 @@ function happensToday(
   const startKey = dateKeyFromIcs(event.dtstart);
 
   if (event.rrule?.includes("FREQ=WEEKLY")) {
-    const byDay = event.rrule.match(/BYDAY=([^;]+)/)?.[1]?.split(",") || [];
+    const startDay = dayCodes[new Date(`${startKey}T12:00:00Z`).getUTCDay()];
+    const byDay = event.rrule.match(/BYDAY=([^;]+)/)?.[1]?.split(",") || [startDay];
+    // RFC 5545 weekly recurrence defaults to DTSTART's weekday when BYDAY is absent.
+    const weekStart = (key: string) => {
+      const day = new Date(`${key}T00:00:00Z`);
+      const weekStarts = event.rrule?.match(/WKST=([^;]+)/)?.[1] || "MO";
+      const index = dayCodes.indexOf(weekStarts as (typeof dayCodes)[number]);
+      day.setUTCDate(day.getUTCDate() - (day.getUTCDay() - (index < 0 ? 1 : index) + 7) % 7);
+      return day.getTime();
+    };
+    const interval = Math.max(1, Number(event.rrule.match(/INTERVAL=(\d+)/)?.[1] || 1));
+    const weeks = Math.round((weekStart(dateKey) - weekStart(startKey)) / 604800000);
+    const count = Number(event.rrule.match(/COUNT=(\d+)/)?.[1] || 0);
+    let withinCount = true;
+    if (count > 0 && startKey <= dateKey) {
+      let occurrences = 0;
+      const date = new Date(`${startKey}T00:00:00Z`);
+      const end = new Date(`${dateKey}T00:00:00Z`);
+      while (date <= end && occurrences <= count) {
+        const key = date.toISOString().slice(0, 10);
+        if (byDay.includes(dayCodes[date.getUTCDay()]) &&
+            Math.round((weekStart(key) - weekStart(startKey)) / 604800000) % interval === 0) {
+          occurrences++;
+        }
+        date.setUTCDate(date.getUTCDate() + 1);
+      }
+      withinCount = occurrences <= count;
+    }
     const until = event.rrule.match(/UNTIL=([^;]+)/)?.[1];
     const untilKey = dateKeyFromIcs(until);
     const isExcluded = event.exdates.some((value) => dateKeyFromIcs(value) === dateKey);
@@ -314,6 +342,7 @@ function happensToday(
       startKey <= dateKey &&
       (!untilKey || dateKey <= untilKey) &&
       byDay.includes(dayCode) &&
+      weeks >= 0 && weeks % interval === 0 && withinCount &&
       !isExcluded &&
       !isOverridden
     );
@@ -335,6 +364,7 @@ function overriddenOccurrenceKeys(events: ParsedEvent[]) {
 
 async function fetchIcs(url: string) {
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(7000),
     next: { revalidate: 300 }
   });
 
@@ -355,9 +385,7 @@ async function getCalendarEvents(url: string) {
   }
 }
 
-export async function getTodaySchedule(): Promise<TodaySchedule> {
-  const today = todayParts();
-
+async function loadScheduleFeeds() {
   const [classResults, eventResult, closureResult] = await Promise.all([
     Promise.all(
       Object.entries(classCalendars).map(async ([calendar, url]) => ({
@@ -368,6 +396,12 @@ export async function getTodaySchedule(): Promise<TodaySchedule> {
     getCalendarEvents(noticeCalendars.events),
     getCalendarEvents(noticeCalendars.closures)
   ]);
+  return {classResults,eventResult,closureResult};
+}
+type ScheduleFeeds=Awaited<ReturnType<typeof loadScheduleFeeds>>;
+
+function buildDaySchedule(today: ReturnType<typeof todayParts>, feeds:ScheduleFeeds, remainingOnly:boolean): TodaySchedule {
+  const {classResults,eventResult,closureResult}=feeds;
   const eventNotices = eventResult.events, closureNotices = closureResult.events;
   const availableCount = classResults.filter(result=>result.available).length;
   const feedStatus = availableCount === classResults.length && eventResult.available && closureResult.available ? "complete" : availableCount === 0 ? "unavailable" : "partial";
@@ -408,11 +442,12 @@ export async function getTodaySchedule(): Promise<TodaySchedule> {
             timeLabel: timeRangeLabel(startMinutes, endMinutes),
             location: event.location,
             startMinutes,
-            endMinutes
+            endMinutes,
+            isRecurring: Boolean(event.rrule)
           };
         });
     })
-    .filter((item) => item.endMinutes > today.currentMinutes);
+    .filter((item) => !remainingOnly || item.endMinutes > today.currentMinutes);
 
   const items = hasClosure
     ? []
@@ -435,6 +470,7 @@ export async function getTodaySchedule(): Promise<TodaySchedule> {
 
   return {
     dateLabel: today.dateLabel,
+    dateKey: today.dateKey,
     items,
     notices,
     hasClosure,
@@ -443,3 +479,20 @@ export async function getTodaySchedule(): Promise<TodaySchedule> {
     closureFeedAvailable: closureResult.available
   };
 }
+
+export async function getTodaySchedule(now = new Date()): Promise<TodaySchedule> {
+  return buildDaySchedule(todayParts(now),await loadScheduleFeeds(),true);
+}
+
+// Resolve all seven feeds once per request, not once per day. The same
+// schedule source, recurrence parser and exception rules serve Home and Calendar.
+export async function getWeekSchedules(now = new Date()): Promise<TodaySchedule[]> {
+  const today=todayParts(now), feeds=await loadScheduleFeeds();
+  return Array.from({length:7},(_,index)=>{
+    const day=new Date(`${today.dateKey}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate()+index);
+    return buildDaySchedule(index===0?today:todayParts(day),feeds,false);
+  });
+}
+
+export function currentPacificMinutes(now = new Date()) { return todayParts(now).currentMinutes; }

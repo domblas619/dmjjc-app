@@ -100,7 +100,7 @@ export const announcement = defineType({
       title: 'Send Push Alert',
       type: 'boolean',
       description:
-        'Explicitly request an alert. Pinned and closure notices may also be sent automatically under the existing alert rules.',
+        'Send an alert only when enabled. Pinning keeps a notice prominent without sending an alert.',
       initialValue: false,
     }),
     defineField({

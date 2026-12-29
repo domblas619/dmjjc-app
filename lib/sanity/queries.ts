@@ -93,7 +93,7 @@ export async function getSiteStatus(): Promise<SiteStatus> {
 
   const statusEvents = await urgentClient.fetch<AcademyEvent[]>(
     `*[
-      _type == "event" &&
+      _type == "event" && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now())) &&
       (eventType in $statusEventTypes || defined(scheduleImpact) || defined(dayOverrides)) &&
       startDate <= $today &&
       coalesce(endDate, startDate) >= $today
@@ -145,8 +145,8 @@ export async function getAnnouncements(): Promise<Announcement[]> {
 export async function getEvents(): Promise<AcademyEvent[]> {
   if (!hasSanityConfig) return fallbackEvents;
   const data = await client.fetch<AcademyEvent[]>(
-    `*[_type == "event"] | order(startDate asc){
-      title, "slug": coalesce(slug.current,_id), startDate, endDate, time, location, eventType, description, isFeatured, statusBadge, registrationUrl, showCta, ctaLabel, ctaUrl, audience, scheduleImpact, dayOverrides[]{date,impact,message}, ${imageProjection}
+    `*[_type == "event" && (!defined(publishAt) || dateTime(publishAt) <= dateTime(now()))] | order(startDate asc){
+      title, "slug": coalesce(slug.current,_id), startDate, endDate, publishAt, time, location, eventType, description, isFeatured, statusBadge, registrationUrl, showCta, ctaLabel, ctaUrl, audience, scheduleImpact, dayOverrides[]{date,impact,message}, ${imageProjection}
     }`,
     {},
     { next: { revalidate: 60, tags: [sanityCacheTags.events] } }
@@ -157,7 +157,7 @@ export async function getEvents(): Promise<AcademyEvent[]> {
 export async function getVideos(): Promise<Video[]> {
   if (!hasSanityConfig) return fallbackVideos;
   const data = await client.fetch<Video[]>(
-    `*[_type == "video"] | order(publishedAt desc){
+    `*[_type == "video" && (!defined(publishedAt) || dateTime(publishedAt) <= dateTime(now()))] | order(publishedAt desc){
       title, "slug": slug.current, description, category, level, videoUrl, isFeatured, publishedAt, showCta, ctaLabel, ctaUrl, ${thumbProjection}
     }`,
     {},

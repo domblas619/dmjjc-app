@@ -1,13 +1,12 @@
 import { EmptyState } from "@/components/empty-state";
 import { HomeSection } from "@/components/home-section";
-import { AnnouncementPreviewList, EventPreviewList, FeaturedVideoPreview } from "@/components/home-previews";
+import { AnnouncementPreviewList, EventPreviewList, FeaturedVideoPreview, SpecialDatePreview } from "@/components/home-previews";
 import { NextClassHome } from "@/components/next-class-home";
 import { resolveDay } from "@/lib/day-plan";
 import { UrgentNoticeTicker } from "@/components/urgent-notice-ticker";
 import { getTodayAnnouncements, getUpcomingEvents } from "@/lib/content-filters";
 import { getWeekSchedules,currentPacificMinutes } from "@/lib/schedule";
 import { getAnnouncements, getEvents, getManualSiteStatus, getVideos } from "@/lib/sanity/queries";
-import Link from "next/link";
 
 export const revalidate = 30;
 
@@ -40,7 +39,7 @@ export default async function HomePage() {
       >
         {upcomingEvents.length > 0 ? (
           <EventPreviewList events={upcomingEvents.slice(0, 3)} />
-        ) : specialDates.length ? <div className="space-y-2">{specialDates.slice(0,3).map(plan=><Link key={plan.day.dateKey} href={"/events?date="+plan.day.dateKey} className="tap-spring block rounded-xl border border-academy-citrus/30 bg-academy-panel p-4"><p className="text-xs font-semibold text-academy-citrus">{plan.day.dateLabel} · Special schedule</p><p className="mt-1 font-display text-lg font-semibold">{plan.items.map(item=>item.displayTitle+" · "+item.timeLabel).join(" / ")||plan.status?.title||"Check schedule"}</p></Link>)}</div> : (
+        ) : specialDates.length ? <div className="space-y-2">{specialDates.slice(0,3).map(plan=><SpecialDatePreview key={plan.day.dateKey} plan={plan}/>)}</div> : (
           <EmptyState title={eventsResult.ok?"No schedule changes coming up":"Calendar updates unavailable"} message={eventsResult.ok?"Check Calendar for the next seven days of training.":"The regular timetable may still be available in Calendar."} />
         )}
       </HomeSection>

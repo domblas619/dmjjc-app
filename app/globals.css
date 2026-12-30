@@ -99,3 +99,67 @@ a {
 :where(a,button,input,select):focus-visible {outline:2px solid var(--dmjjc-blue);outline-offset:3px;}
 .app-nav-indicator {left:0;top:0;bottom:0;width:20%;transform:translateX(calc(var(--app-index,0)*100%));transition:transform 190ms cubic-bezier(.22,.8,.3,1);}
 @media(prefers-reduced-motion:reduce){.app-nav-indicator{transition:none;}}
+
+/* Native top-layer reading sheets. Mobile pulls down; desktop uses a modal. */
+.reading-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.13);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: rgb(var(--academy-charcoal));
+  color: rgb(var(--academy-foreground));
+  box-shadow: 0 -12px 56px rgba(0,0,0,.4);
+  transform: translateY(var(--sheet-offset,0px));
+  transition: transform 220ms cubic-bezier(.22,.8,.3,1), opacity 180ms ease;
+}
+.reading-sheet[open] { animation: reading-sheet-enter 250ms cubic-bezier(.22,.8,.3,1); }
+.reading-sheet::backdrop { background: rgba(3,6,10,.72); }
+.reading-sheet[data-dragging] { animation: none; transition: none; }
+.reading-sheet[data-closing] { animation: none; transform: translateY(105%); }
+.reading-sheet-frame {
+  display: flex;
+  flex-direction: column;
+  max-height: min(92dvh,calc(100dvh - env(safe-area-inset-top) - 12px));
+}
+.reading-sheet-header {
+  flex: 0 0 auto;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+  touch-action: none;
+  user-select: none;
+}
+.reading-sheet-grabber {
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 100px;
+  background: rgba(255,255,255,.38);
+  margin: 10px auto 3px;
+}
+.reading-sheet-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 1.25rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+@keyframes reading-sheet-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes reading-modal-enter { from { opacity:0; transform: translateY(12px) scale(.98); } to { opacity:1; transform:none; } }
+@media (min-width:768px) {
+  .reading-sheet { inset:0; margin:auto; width:min(42rem,calc(100vw - 3rem)); border:1px solid rgba(255,255,255,.13); border-radius:24px; box-shadow:0 24px 100px rgba(0,0,0,.5); }
+  .reading-sheet[open] { animation:reading-modal-enter 220ms cubic-bezier(.22,.8,.3,1); }
+  .reading-sheet[data-closing] { transform: translateY(12px) scale(.98); opacity:0; }
+  .reading-sheet-frame { max-height: min(85dvh,48rem); }
+  .reading-sheet-header { touch-action:auto; padding-top:1rem; }
+  .reading-sheet-grabber { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .reading-sheet,.reading-sheet[open] { animation:none; transition:none; }
+}
